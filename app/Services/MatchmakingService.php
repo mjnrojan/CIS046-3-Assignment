@@ -16,6 +16,9 @@ class MatchmakingService
     /** Queue rows not refreshed within this many seconds are ignored (ghost players). */
     public const HEARTBEAT_TTL = 10;
 
+    /** Length of one live match in seconds. */
+    public const MATCH_SECONDS = 180;
+
     /**
      * Puts the user in the queue (or resets their existing row) and returns their rating.
      */
@@ -173,10 +176,15 @@ class MatchmakingService
 
     /**
      * Returns the battle room row, or null if it does not exist.
+     * The row also carries elapsed_seconds. MySQL works it out, because it wrote
+     * started_at, so PHP and browser time zones cannot disturb the result.
      */
     public static function findRoom(string $roomId): ?array
     {
-        $stmt = Database::getConnection()->prepare('SELECT * FROM battle_rooms WHERE room_id = ?');
+        $stmt = Database::getConnection()->prepare(
+            'SELECT *, TIMESTAMPDIFF(SECOND, started_at, NOW()) AS elapsed_seconds
+             FROM battle_rooms WHERE room_id = ?'
+        );
         $stmt->execute([$roomId]);
         $room = $stmt->fetch();
 
@@ -184,13 +192,35 @@ class MatchmakingService
     }
 
     /**
-     * Writes this player's live score and strikes into the room and
-     * returns the opponent's latest score, strikes and the room status.
+     * True only if the user is player 1 or player 2 of this room.
+     * Why: a room id alone must not let any logged-in user write scores into
+     * someone else's match. Ids are cast to int so the check does not depend
+     * on how the database driver returns numbers.
+     */
+    public static function isPlayerInRoom(array $room, int $userId): bool
+    {
+        return (int) $room['player1_id'] === $userId
+            || (int) $room['player2_id'] === $userId;
+    }
+
+    /**
+     * Time left in the match, never below 0.
+     * Why: one server clock gives both players the same countdown, instead of
+     * each browser counting on its own.
+     */
+    public static function secondsLeft(array $room): int
+    {
+        return max(0, self::MATCH_SECONDS - (int) $room['elapsed_seconds']);
+    }
+
+    /**
+     * Writes this player's live score and strikes into the room and returns the
+     * opponent's latest score and strikes, the room status and the time left.
      */
     public static function syncRoom(array $room, int $userId, int $score, int $strikes): array
     {
         $pdo = Database::getConnection();
-        $isPlayer1 = ($room['player1_id'] === $userId);
+        $isPlayer1 = ((int) $room['player1_id'] === $userId);
 
         if ($isPlayer1) {
             $up = $pdo->prepare('UPDATE battle_rooms SET player1_score = ?, player1_strikes = ?, updated_at = NOW() WHERE room_id = ?');
@@ -207,6 +237,7 @@ class MatchmakingService
             'opponent_score'   => $opponentScore,
             'opponent_strikes' => $opponentStrikes,
             'room_status'      => $room['status'],
+            'seconds_left'     => self::secondsLeft($room),
         ];
     }
 }

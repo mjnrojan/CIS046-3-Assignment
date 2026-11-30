@@ -13,7 +13,9 @@
  * Sound feedback via sound.js (must be loaded before this file).
  */
 
-var timeRemaining = 180; // 3 minutes
+var MATCH_SECONDS = 180; // 3 minutes, same as MatchmakingService::MATCH_SECONDS
+var timeRemaining = MATCH_SECONDS;
+var matchEndsAt = 0; // Browser time (ms) when the match ends
 var matchTimer = null;
 var isBattleOver = false;
 var isCheckingGuess = false;
@@ -66,11 +68,6 @@ function startMatchmaking() {
             var qSubtitle = document.getElementById('queue-subtitle');
             if (qSubtitle) {
                 qSubtitle.textContent = 'Searching for players near ~' + userRating + ' Elo (±200 rating range).';
-            }
-
-            // Show a math tip while matchmaking searches for an opponent
-            if (typeof showLoadingTip === 'function') {
-                showLoadingTip('⚔️ Battle Tip');
             }
 
             // Register into the queue
@@ -194,12 +191,15 @@ function launchMatch() {
     if (oNameEl) oNameEl.textContent = opponentUsername;
     if (oRatingEl) oRatingEl.textContent = opponentRating;
 
-    timeRemaining = 180;
+    // A bot match keeps this local end time. A live match corrects it from the server.
+    timeRemaining = MATCH_SECONDS;
+    matchEndsAt = Date.now() + MATCH_SECONDS * 1000;
     updateTimerDisplay();
     startBattleTimer();
 
     if (isMultiplayer) {
-        // Start bidirectional synchronization loop every 1.5s
+        // Sync once now so the clock is right from the start, then every 1.5s
+        syncMultiplayerRoom();
         roomSyncInterval = setInterval(syncMultiplayerRoom, 1500);
     }
 
@@ -226,6 +226,8 @@ function syncMultiplayerRoom() {
         .then(function (res) { return res.json(); })
         .then(function (data) {
             if (!data) return;
+
+            applyServerClock(data.seconds_left);
 
             opponentScore = data.opponent_score;
             opponentStrikes = data.opponent_strikes;
@@ -279,7 +281,20 @@ function updateTimerDisplay() {
 }
 
 /**
+ * Moves the match end time to match the server clock.
+ * The earliest end time is kept: a slow reply can only make the match look longer
+ * than it is, and this also stops the display jumping backwards between replies.
+ */
+function applyServerClock(secondsLeft) {
+    if (typeof secondsLeft !== 'number') return;
+
+    matchEndsAt = Math.min(matchEndsAt, Date.now() + secondsLeft * 1000);
+}
+
+/**
  * Runs the match countdown clock.
+ * Time left is worked out from the end time on every tick, not by subtracting 1,
+ * so a tab that the browser slowed down shows the correct time when it next runs.
  */
 function startBattleTimer() {
     matchTimer = setInterval(function () {
@@ -288,13 +303,13 @@ function startBattleTimer() {
             return;
         }
 
-        timeRemaining--;
+        timeRemaining = Math.max(0, Math.ceil((matchEndsAt - Date.now()) / 1000));
         updateTimerDisplay();
 
         if (timeRemaining <= 0) {
             endBattle('Time expired!');
         }
-    }, 1000);
+    }, 500);
 }
 
 /**
@@ -424,11 +439,6 @@ function handleBattleSubmit(event) {
                 // Audio: quick solve ding on a correct battle answer
                 if (typeof playSound === 'function') { playSound('solve'); }
 
-                // Toast: encouragement on correct answer
-                if (typeof fetchAndShowToast === 'function') {
-                    fetchAndShowToast(Number(guessText), '✓ Correct!');
-                }
-
                 updateRaceBar();
 
                 // Immediately sync live score so opponent sees it right away
@@ -450,11 +460,6 @@ function handleBattleSubmit(event) {
 
                 // Audio: buzz on a wrong answer
                 if (typeof playSound === 'function') { playSound('strike'); }
-
-                // Toast: encouragement on strike
-                if (typeof fetchAndShowToast === 'function') {
-                    fetchAndShowToast(Number(guessText), '⚔️ Strike ' + playerStrikes + ' / 3');
-                }
 
                 // Immediately sync strikes
                 if (isMultiplayer) syncMultiplayerRoom();
