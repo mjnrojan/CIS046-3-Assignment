@@ -56,6 +56,7 @@ class BattleController
                 break;
 
             case 'finish':
+                self::requireRoomMember($userId, $data['room_id'] ?? null);
                 Response::json(BattleService::finish(
                     $userId,
                     self::intField($data, 'player_score'),
@@ -87,12 +88,39 @@ class BattleController
             Response::error('Room not found', 404);
         }
 
+        // Authorisation: being logged in is not enough, you must be in this room.
+        if (!MatchmakingService::isPlayerInRoom($room, $userId)) {
+            Response::error('You are not a player in this room', 403);
+        }
+
         Response::json(MatchmakingService::syncRoom(
             $room,
             $userId,
             self::intField($data, 'score'),
             self::intField($data, 'strikes')
         ));
+    }
+
+    /**
+     * For multiplayer finishes, stops with 403 unless the caller is in the room.
+     * Bot matches send no room_id, so they skip this check.
+     * Why: otherwise a user could record a result against someone else's room.
+     */
+    private static function requireRoomMember(int $userId, $roomId): void
+    {
+        if (empty($roomId)) {
+            return;
+        }
+
+        $room = MatchmakingService::findRoom((string) $roomId);
+
+        if ($room === null) {
+            Response::error('Room not found', 404);
+        }
+
+        if (!MatchmakingService::isPlayerInRoom($room, $userId)) {
+            Response::error('You are not a player in this room', 403);
+        }
     }
 
     /**
