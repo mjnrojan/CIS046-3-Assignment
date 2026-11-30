@@ -7,7 +7,8 @@ class RushController
 {
     /**
      * POST /api/rush.php  {"solved": n, "mode": "1m|5m|10m|survival", "strikes": 0-3}
-     * Note: "solved" is counted by the browser and trusted here.
+     * "solved" from the browser is capped by the server's own count of correct
+     * answers (SolveCounterService), so a faked number cannot top the leaderboard.
      */
     public static function save(int $userId): void
     {
@@ -17,7 +18,7 @@ class RushController
             Response::error('Missing score data', 400);
         }
 
-        $solved = max(0, (int) $data['solved']);
+        $solved = SolveCounterService::takeVerified(max(0, (int) $data['solved']));
         $mode = isset($data['mode']) && in_array($data['mode'], RushService::MODES, true) ? $data['mode'] : '5m';
         $strikes = isset($data['strikes']) ? min(3, max(0, (int) $data['strikes'])) : 3;
 

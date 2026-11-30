@@ -31,6 +31,7 @@ require_once $appDir . '/Services/EncouragementService.php';
 require_once $appDir . '/Services/AuthService.php';
 require_once $appDir . '/Services/ProfileService.php';
 require_once $appDir . '/Services/LadderService.php';
+require_once $appDir . '/Services/SolveCounterService.php';
 require_once $appDir . '/Services/RushService.php';
 require_once $appDir . '/Services/MatchmakingService.php';
 require_once $appDir . '/Services/BattleService.php';

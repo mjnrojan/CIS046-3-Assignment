@@ -44,7 +44,14 @@ class PuzzleController
         $expected = (int) $_SESSION['solution'];
         unset($_SESSION['solution'], $_SESSION['issued_at']);
 
-        Response::json(['correct' => $guess === $expected]);
+        $correct = ($guess === $expected);
+
+        // The server keeps its own count, so saved scores do not rely on the browser.
+        if ($correct) {
+            SolveCounterService::recordCorrect();
+        }
+
+        Response::json(['correct' => $correct]);
     }
 
     /**
