@@ -225,9 +225,12 @@ function syncMultiplayerRoom() {
     })
         .then(function (res) { return res.json(); })
         .then(function (data) {
-            if (!data) return;
+            // Ignore error replies, and replies that arrive after this match ended
+            if (!data || data.error || isBattleOver) return;
 
             applyServerClock(data.seconds_left);
+
+            var opponentWasOut = opponentStrikes >= 3;
 
             opponentScore = data.opponent_score;
             opponentStrikes = data.opponent_strikes;
@@ -252,9 +255,17 @@ function syncMultiplayerRoom() {
 
             updateRaceBar();
 
-            // If opponent struck out and player has not struck out
-            if (opponentStrikes >= 3 && playerStrikes < 3) {
-                endBattle('Opponent struck out (3 strikes)!');
+            // Tell the player once when the opponent strikes out. The match goes on.
+            if (!opponentWasOut && opponentStrikes >= 3 && playerStrikes < 3) {
+                showBattleMessage('Opponent is out! Keep solving until time runs out.', 'correct');
+            }
+
+            endIfBothOut();
+
+            // The server has closed the room, so this screen must end too.
+            // endBattle does nothing if it has already run.
+            if (data.room_status === 'finished') {
+                endBattle('Match over!');
             }
         })
         .catch(function (err) {
@@ -465,7 +476,7 @@ function handleBattleSubmit(event) {
                 if (isMultiplayer) syncMultiplayerRoom();
 
                 if (playerStrikes >= 3) {
-                    endBattle('You struck out (3 strikes)!');
+                    lockOutPlayer();
                 } else {
                     loadNextBattlePuzzle();
                 }
@@ -482,8 +493,45 @@ function handleBattleSubmit(event) {
 }
 
 /**
- * Concludes the duel, plays a win or loss sound, calls /api/battle.php
- * to record result and update Elo, and presents the summary modal.
+ * Shows a short message under the answer box.
+ * type is 'correct' (green) or 'wrong' (red), matching the existing CSS classes.
+ */
+function showBattleMessage(text, type) {
+    var feedback = document.getElementById('battle-feedback');
+    if (!feedback) return;
+
+    feedback.textContent = text;
+    feedback.className = 'battle-feedback ' + type;
+}
+
+/**
+ * Runs on this player's third strike. They can no longer answer, but the timer
+ * and room sync keep running so the opponent can try to beat their score.
+ */
+function lockOutPlayer() {
+    // isCheckingGuess stays true, which blocks both the form and the digit keypad
+    isCheckingGuess = true;
+
+    var input = document.getElementById('battle-input');
+    var submitBtn = document.getElementById('battle-submit-btn');
+    if (input) input.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    showBattleMessage('3 strikes! You are out. Waiting for your opponent.', 'wrong');
+    endIfBothOut();
+}
+
+/**
+ * Ends the match early when neither player can answer any more.
+ */
+function endIfBothOut() {
+    if (playerStrikes >= 3 && opponentStrikes >= 3) {
+        endBattle('Both players struck out!');
+    }
+}
+
+/**
+ * Stops the duel on this screen, then asks the server for the result.
  */
 function endBattle(reason) {
     if (isBattleOver) return;
@@ -499,6 +547,15 @@ function endBattle(reason) {
     if (input) input.disabled = true;
     if (submitBtn) submitBtn.disabled = true;
 
+    sendBattleResult(reason, 5);
+}
+
+/**
+ * Sends the finish request. The server answers 409 if its clock says the match
+ * has not ended yet, so this waits 1 second and asks again, a limited number of
+ * times so it can never loop for ever.
+ */
+function sendBattleResult(reason, triesLeft) {
     fetch('/api/battle.php', {
         method: 'POST',
         credentials: 'same-origin',
@@ -512,48 +569,95 @@ function endBattle(reason) {
             room_id: activeRoomId
         })
     })
-        .then(function (res) { return res.json(); })
+        .then(function (res) {
+            if (res.status === 409 && triesLeft > 1) {
+                setTimeout(function () { sendBattleResult(reason, triesLeft - 1); }, 1000);
+                return null;
+            }
+            if (!res.ok) {
+                throw new Error('Finish failed with status ' + res.status);
+            }
+            return res.json();
+        })
         .then(function (result) {
-            var modal = document.getElementById('battle-modal');
-            var titleEl = document.getElementById('modal-title');
-            var subtitleEl = document.getElementById('modal-subtitle');
-            var pScoreEl = document.getElementById('modal-player-score');
-            var oScoreEl = document.getElementById('modal-opponent-score');
-            var ratingBadgeEl = document.getElementById('modal-rating-badge');
-
-            if (pScoreEl) pScoreEl.textContent = playerScore;
-            if (oScoreEl) oScoreEl.textContent = opponentScore;
-            if (subtitleEl) subtitleEl.textContent = reason;
-
-            if (titleEl) {
-                if (result.outcome === 'win') {
-                    titleEl.textContent = '🏆 VICTORY!';
-                    titleEl.className = 'modal-title win';
-                    // Audio: victory fanfare on a win
-                    if (typeof playSound === 'function') { playSound('levelup'); }
-                } else if (result.outcome === 'loss') {
-                    titleEl.textContent = '💀 DEFEAT';
-                    titleEl.className = 'modal-title loss';
-                    // Audio: game-over sting on a loss
-                    if (typeof playSound === 'function') { playSound('gameover'); }
-                } else {
-                    titleEl.textContent = '🤝 DRAW';
-                    titleEl.className = 'modal-title draw';
-                    // Audio: game-over sting on a draw (no winner)
-                    if (typeof playSound === 'function') { playSound('gameover'); }
-                }
-            }
-
-            if (ratingBadgeEl) {
-                var deltaStr = result.rating_delta >= 0 ? '+' + result.rating_delta : '' + result.rating_delta;
-                ratingBadgeEl.textContent = 'Battle Rating: ' + result.current_rating + ' (' + deltaStr + ')';
-            }
-
-            if (modal) modal.hidden = false;
+            if (result) showBattleResult(result, reason);
         })
         .catch(function (err) {
             console.error('Error finishing battle:', err);
+            showBattleError();
         });
+}
+
+/**
+ * Shows the summary modal. Scores and outcome come from the server's reply,
+ * not from this browser's own counters, so both players see the same result.
+ */
+function showBattleResult(result, reason) {
+    var modal = document.getElementById('battle-modal');
+    var titleEl = document.getElementById('modal-title');
+    var subtitleEl = document.getElementById('modal-subtitle');
+    var pScoreEl = document.getElementById('modal-player-score');
+    var oScoreEl = document.getElementById('modal-opponent-score');
+    var ratingBadgeEl = document.getElementById('modal-rating-badge');
+
+    if (pScoreEl) pScoreEl.textContent = result.player_score;
+    if (oScoreEl) oScoreEl.textContent = result.opponent_score;
+    if (subtitleEl) subtitleEl.textContent = reason;
+
+    // Bring the score bar behind the modal in line with the final result
+    playerScore = result.player_score;
+    opponentScore = result.opponent_score;
+    var hudPlayerEl = document.getElementById('player-score');
+    var hudOpponentEl = document.getElementById('opponent-score');
+    if (hudPlayerEl) hudPlayerEl.textContent = playerScore;
+    if (hudOpponentEl) hudOpponentEl.textContent = opponentScore;
+    updateRaceBar();
+
+    if (titleEl) {
+        if (result.outcome === 'win') {
+            titleEl.textContent = '🏆 VICTORY!';
+            titleEl.className = 'modal-title win';
+            // Audio: victory fanfare on a win
+            if (typeof playSound === 'function') { playSound('levelup'); }
+        } else if (result.outcome === 'loss') {
+            titleEl.textContent = '💀 DEFEAT';
+            titleEl.className = 'modal-title loss';
+            // Audio: game-over sting on a loss
+            if (typeof playSound === 'function') { playSound('gameover'); }
+        } else {
+            titleEl.textContent = '🤝 DRAW';
+            titleEl.className = 'modal-title draw';
+            // Audio: game-over sting on a draw (no winner)
+            if (typeof playSound === 'function') { playSound('gameover'); }
+        }
+    }
+
+    if (ratingBadgeEl) {
+        var deltaStr = result.rating_delta >= 0 ? '+' + result.rating_delta : '' + result.rating_delta;
+        ratingBadgeEl.textContent = 'Battle Rating: ' + result.current_rating + ' (' + deltaStr + ')';
+    }
+
+    if (modal) modal.hidden = false;
+}
+
+/**
+ * Shows the modal when no result could be fetched, so the player is not left on
+ * a frozen screen and can still leave or start again.
+ */
+function showBattleError() {
+    var modal = document.getElementById('battle-modal');
+    var titleEl = document.getElementById('modal-title');
+    var subtitleEl = document.getElementById('modal-subtitle');
+    var ratingBadgeEl = document.getElementById('modal-rating-badge');
+
+    if (titleEl) {
+        titleEl.textContent = 'Result unavailable';
+        titleEl.className = 'modal-title draw';
+    }
+    if (subtitleEl) subtitleEl.textContent = 'Could not get the result from the server.';
+    if (ratingBadgeEl) ratingBadgeEl.textContent = 'Check your rating in the Arena.';
+
+    if (modal) modal.hidden = false;
 }
 
 /**

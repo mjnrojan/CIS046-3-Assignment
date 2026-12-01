@@ -222,12 +222,13 @@ class MatchmakingService
         $pdo = Database::getConnection();
         $isPlayer1 = ((int) $room['player1_id'] === $userId);
 
+        // "status = active" stops a late sync from changing a finished result.
         if ($isPlayer1) {
-            $up = $pdo->prepare('UPDATE battle_rooms SET player1_score = ?, player1_strikes = ?, updated_at = NOW() WHERE room_id = ?');
+            $up = $pdo->prepare('UPDATE battle_rooms SET player1_score = ?, player1_strikes = ?, updated_at = NOW() WHERE room_id = ? AND status = "active"');
             $opponentScore = (int) $room['player2_score'];
             $opponentStrikes = (int) $room['player2_strikes'];
         } else {
-            $up = $pdo->prepare('UPDATE battle_rooms SET player2_score = ?, player2_strikes = ?, updated_at = NOW() WHERE room_id = ?');
+            $up = $pdo->prepare('UPDATE battle_rooms SET player2_score = ?, player2_strikes = ?, updated_at = NOW() WHERE room_id = ? AND status = "active"');
             $opponentScore = (int) $room['player1_score'];
             $opponentStrikes = (int) $room['player1_strikes'];
         }

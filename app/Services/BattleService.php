@@ -75,15 +75,13 @@ class BattleService
 
     /**
      * Decides 'win', 'loss' or 'draw'.
-     * 1. Striking out (3) while the opponent did not is a loss.
-     * 2. Otherwise more solves wins and fewer solves loses.
-     * 3. On equal solves, fewer strikes wins.
+     * 1. More solves wins and fewer solves loses.
+     * 2. On equal solves, fewer strikes wins.
+     * Striking out does not lose by itself. It only stops that player answering,
+     * so their score stays as a target the other player has to beat.
      */
     public static function resolveOutcome(int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes): string
     {
-        if ($playerStrikes >= 3 && $opponentStrikes < 3) {
-            return 'loss';
-        }
         if ($playerScore > $opponentScore) {
             return 'win';
         }
@@ -114,47 +112,194 @@ class BattleService
     }
 
     /**
-     * Applies the result: updates the rating, stores the match, leaves the queue.
-     * Returns the JSON payload for the client.
+     * Ends a match. Live matches are decided from the room row; bot matches have
+     * no room. Returns the JSON payload, or null if a live match cannot end yet.
      */
-    public static function finish(int $userId, int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes, ?string $roomId): array
+    public static function finish(int $userId, int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes, ?string $roomId): ?array
+    {
+        if (!empty($roomId)) {
+            // The browser's idea of the opponent's numbers is deliberately ignored.
+            $result = self::finishRoom($userId, $roomId, $playerScore, $playerStrikes);
+        } else {
+            $result = self::finishBotMatch($userId, $playerScore, $opponentScore, $playerStrikes, $opponentStrikes);
+        }
+
+        if ($result !== null) {
+            MatchmakingService::leave($userId);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Decides a live match once, then gives both players that same result.
+     * Why a transaction with FOR UPDATE: the room row stays locked until commit,
+     * so two finish requests cannot both record the match or pay out rating.
+     * The first request records it; later requests only read what was recorded.
+     */
+    private static function finishRoom(int $userId, string $roomId, int $myScore, int $myStrikes): ?array
+    {
+        $pdo = Database::getConnection();
+        $pdo->beginTransaction();
+
+        try {
+            $room = self::lockRoom($roomId);
+            $isPlayer1 = ((int) $room['player1_id'] === $userId);
+            $me = $isPlayer1 ? 'player1' : 'player2';
+            $them = $isPlayer1 ? 'player2' : 'player1';
+
+            if ($room['status'] === 'active') {
+                // My last answer may not have been synced yet. Numbers only go up.
+                // $me is one of two fixed strings above, never user input.
+                $room[$me . '_score'] = max((int) $room[$me . '_score'], $myScore);
+                $room[$me . '_strikes'] = max((int) $room[$me . '_strikes'], $myStrikes);
+
+                // A match ends on time, or early when BOTH players have 3 strikes
+                // because nobody can score any more. 2 seconds of slack covers
+                // the whole-second rounding of the database clock.
+                $timeUp = MatchmakingService::secondsLeft($room) <= 2;
+                $bothOut = (int) $room['player1_strikes'] >= 3 && (int) $room['player2_strikes'] >= 3;
+
+                if (!$timeUp && !$bothOut) {
+                    $pdo->rollBack();
+                    return null;
+                }
+
+                $room['winner_id'] = self::recordRoomResult($room);
+            }
+
+            $pdo->commit();
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+
+        $winnerId = ($room['winner_id'] === null) ? null : (int) $room['winner_id'];
+        $outcome = 'draw';
+        if ($winnerId !== null) {
+            $outcome = ($winnerId === $userId) ? 'win' : 'loss';
+        }
+
+        $stmt = $pdo->prepare('SELECT battle_rating FROM users WHERE id = ?');
+        $stmt->execute([$userId]);
+
+        return [
+            'outcome'        => $outcome,
+            'rating_delta'   => self::ratingDelta($outcome),
+            'current_rating' => (int) $stmt->fetchColumn(),
+            'player_score'   => (int) $room[$me . '_score'],
+            'opponent_score' => (int) $room[$them . '_score'],
+            'winner_id'      => $winnerId,
+        ];
+    }
+
+    /**
+     * Reads the room and locks its row until the transaction ends.
+     * The controller has already checked that the room exists.
+     */
+    private static function lockRoom(string $roomId): array
+    {
+        $stmt = Database::getConnection()->prepare(
+            'SELECT *, TIMESTAMPDIFF(SECOND, started_at, NOW()) AS elapsed_seconds
+             FROM battle_rooms WHERE room_id = ? FOR UPDATE'
+        );
+        $stmt->execute([$roomId]);
+
+        return $stmt->fetch();
+    }
+
+    /**
+     * Saves the final result: closes the room, changes both ratings and stores
+     * one match row. Returns the winner's id, or null for a draw.
+     * Both ratings change here, so a player who closed the tab is still counted.
+     */
+    private static function recordRoomResult(array $room): ?int
+    {
+        $pdo = Database::getConnection();
+        $player1 = (int) $room['player1_id'];
+        $player2 = (int) $room['player2_id'];
+
+        $outcome = self::resolveOutcome(
+            (int) $room['player1_score'],
+            (int) $room['player2_score'],
+            (int) $room['player1_strikes'],
+            (int) $room['player2_strikes']
+        );
+
+        $winnerId = null;
+        if ($outcome === 'win') {
+            $winnerId = $player1;
+        } elseif ($outcome === 'loss') {
+            $winnerId = $player2;
+        }
+
+        $close = $pdo->prepare(
+            'UPDATE battle_rooms
+             SET status = "finished", winner_id = ?, player1_score = ?, player2_score = ?,
+                 player1_strikes = ?, player2_strikes = ?
+             WHERE room_id = ?'
+        );
+        $close->execute([
+            $winnerId,
+            $room['player1_score'], $room['player2_score'],
+            $room['player1_strikes'], $room['player2_strikes'],
+            $room['room_id'],
+        ]);
+
+        if ($winnerId !== null) {
+            $loserId = ($winnerId === $player1) ? $player2 : $player1;
+            self::changeRating($winnerId, self::WIN_DELTA);
+            self::changeRating($loserId, self::LOSS_DELTA);
+        }
+
+        $match = $pdo->prepare(
+            'INSERT INTO battle_matches (player1_id, player2_id, player1_score, player2_score, winner_id)
+             VALUES (?, ?, ?, ?, ?)'
+        );
+        $match->execute([$player1, $player2, $room['player1_score'], $room['player2_score'], $winnerId]);
+
+        return $winnerId;
+    }
+
+    /**
+     * Adds a rating change in one SQL statement, never going below the floor.
+     */
+    private static function changeRating(int $userId, int $delta): void
+    {
+        $stmt = Database::getConnection()->prepare(
+            'UPDATE users SET battle_rating = GREATEST(?, battle_rating + ?) WHERE id = ?'
+        );
+        $stmt->execute([self::RATING_FLOOR, $delta, $userId]);
+    }
+
+    /**
+     * Records a solo bot match as unrated practice: the rating never changes.
+     * Why: the bot runs in the browser, so the server cannot check these numbers.
+     * If they changed the rating, anyone could send fake wins again and again.
+     */
+    private static function finishBotMatch(int $userId, int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes): array
     {
         $pdo = Database::getConnection();
 
         $outcome = self::resolveOutcome($playerScore, $opponentScore, $playerStrikes, $opponentStrikes);
         $winnerId = ($outcome === 'win') ? $userId : null;
-        $ratingDelta = self::ratingDelta($outcome);
 
+        // Read the rating only so the result popup can show it.
         $stmt = $pdo->prepare('SELECT battle_rating FROM users WHERE id = ?');
         $stmt->execute([$userId]);
         $currentRating = (int) $stmt->fetchColumn();
 
-        $newRating = max(self::RATING_FLOOR, $currentRating + $ratingDelta);
-
-        $updateStmt = $pdo->prepare('UPDATE users SET battle_rating = ? WHERE id = ?');
-        $updateStmt->execute([$newRating, $userId]);
-
-        // Find the opponent's user id for multiplayer matches (null for bot matches).
-        $oppUserId = null;
-        if (!empty($roomId)) {
-            $room = MatchmakingService::findRoom($roomId);
-            if ($room) {
-                $oppUserId = ($room['player1_id'] === $userId) ? $room['player2_id'] : $room['player1_id'];
-            }
-        }
-
+        // player2_id is NULL because the bot is not a user.
         $matchStmt = $pdo->prepare(
             'INSERT INTO battle_matches (player1_id, player2_id, player1_score, player2_score, winner_id)
-             VALUES (?, ?, ?, ?, ?)'
+             VALUES (?, NULL, ?, ?, ?)'
         );
-        $matchStmt->execute([$userId, $oppUserId, $playerScore, $opponentScore, $winnerId]);
-
-        MatchmakingService::leave($userId);
+        $matchStmt->execute([$userId, $playerScore, $opponentScore, $winnerId]);
 
         return [
             'outcome'        => $outcome,
-            'rating_delta'   => $ratingDelta,
-            'current_rating' => $newRating,
+            'rating_delta'   => 0,
+            'current_rating' => $currentRating,
             'player_score'   => $playerScore,
             'opponent_score' => $opponentScore,
             'winner_id'      => $winnerId,

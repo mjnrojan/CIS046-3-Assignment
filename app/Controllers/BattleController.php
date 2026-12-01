@@ -57,14 +57,18 @@ class BattleController
 
             case 'finish':
                 self::requireRoomMember($userId, $data['room_id'] ?? null);
-                Response::json(BattleService::finish(
+                $result = BattleService::finish(
                     $userId,
                     self::intField($data, 'player_score'),
                     self::intField($data, 'opponent_score'),
                     self::intField($data, 'player_strikes'),
                     self::intField($data, 'opponent_strikes'),
                     $data['room_id'] ?? null
-                ));
+                );
+                if ($result === null) {
+                    Response::error('This match has not ended yet', 409);
+                }
+                Response::json($result);
                 break;
         }
 
