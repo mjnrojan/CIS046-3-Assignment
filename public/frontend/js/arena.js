@@ -2,7 +2,7 @@
  * Banana Puzzle Arena – Hub controller.
  *
  * Fetches authenticated user identity and stats from /api/me.php,
- * updates the Chess.com-style rating badges, and handles mode routing
+ * shows the player's name, announces their ladder level, and handles mode routing
  * for Classic Ladder, Puzzle Rush, and Puzzle Battle.
  *
  * Also silently warms up the puzzle and sound session caches via
@@ -32,25 +32,14 @@ function loadUserProfile() {
                 return;
             }
 
-            // Populate profile header banner
             var usernameEl = document.getElementById('profile-username');
-            var statRushEl = document.getElementById('stat-rush');
-            var statBattleEl = document.getElementById('stat-battle');
-            var statLadderEl = document.getElementById('stat-ladder');
-
             if (usernameEl) usernameEl.textContent = data.username;
-            if (statRushEl) statRushEl.textContent = data.rush_high_score;
-            if (statBattleEl) statBattleEl.textContent = data.battle_rating;
-            if (statLadderEl) statLadderEl.textContent = Number(data.ladder_points).toLocaleString();
 
-            // Populate mode card details
-            var cardLadderNode = document.getElementById('card-ladder-node');
-            var cardRushScore = document.getElementById('card-rush-score');
-            var cardBattleRating = document.getElementById('card-battle-rating');
-
-            if (cardLadderNode) cardLadderNode.textContent = 'Node #' + data.ladder_node;
-            if (cardRushScore) cardRushScore.textContent = data.rush_high_score + ' Solves';
-            if (cardBattleRating) cardBattleRating.textContent = data.battle_rating + ' Elo';
+            // Announce the ladder level; map.js listens and draws the map.
+            // The other stats are shown in the profile panel (stats.js).
+            document.dispatchEvent(new CustomEvent('profile:loaded', {
+                detail: { ladderNode: data.ladder_node }
+            }));
         })
         .catch(function (error) {
             console.error('Profile fetch error:', error);

@@ -43,6 +43,42 @@ async function getPuzzle() {
 }
 
 /**
+ * Puts a picture into an <img> and finishes only when it has really loaded.
+ * Setting src alone returns at once, while the old picture is still on screen.
+ */
+function waitForImage(img, url) {
+    return new Promise(function (resolve, reject) {
+        img.onload = function () { resolve(); };
+        img.onerror = function () { reject(new Error('Puzzle picture did not load')); };
+        img.src = url;
+    });
+}
+
+/**
+ * Loads the next puzzle and shows it, trying up to 3 times.
+ * The old picture is hidden first, so a player can never answer an old puzzle
+ * after the server has already moved to the new answer. A retry asks for a new
+ * puzzle, which also replaces the stored answer, so the two stay matched.
+ */
+async function loadPuzzleInto(img) {
+    img.style.visibility = 'hidden';
+    var lastError = null;
+
+    for (var attempt = 1; attempt <= 3; attempt++) {
+        try {
+            var url = await getPuzzle();
+            await waitForImage(img, url);
+            img.style.visibility = 'visible';
+            return;
+        } catch (error) {
+            lastError = error;
+        }
+    }
+
+    throw lastError;
+}
+
+/**
  * Sends one guess to the answer endpoint.
  * The session cookie from getPuzzle must go with this request, or PHP has no answer to check.
  */

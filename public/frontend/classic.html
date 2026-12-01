@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Classic Ladder – Banana Puzzle Arena</title>
     <link rel="stylesheet" href="game.css">
+    <link rel="stylesheet" href="art.css">
 </head>
 <!-- mode-classic hides .rush-only and .battle-only via game.css -->
 <body class="mode-classic">
@@ -16,14 +17,14 @@
             <!-- Classic: node indicator -->
             <span class="node-label classic-only" id="header-node-indicator">Node #1</span>
             <!-- Rush: mode label (hidden in classic) -->
-            <span class="mode-label rush-only" id="rush-mode-label">⚡ Rush</span>
+            <span class="mode-label rush-only ico ico-rush" id="rush-mode-label">Rush</span>
             <!-- Battle: mode label (hidden in classic) -->
-            <span class="mode-label battle-only">⚔️ Puzzle Battle</span>
+            <span class="mode-label battle-only ico ico-battle">Puzzle Battle</span>
         </div>
         <div class="header-right">
             <!-- Classic: points pill -->
             <div class="points-pill classic-only">
-                <span>🔥</span>
+                <img class="px" src="assets/art/icon-flame.svg" alt="">
                 <span id="header-ladder-points">0</span>
                 <span class="pts-label">pts</span>
             </div>
@@ -33,68 +34,34 @@
             <!-- Battle: timer (hidden in classic) -->
             <span class="timer-badge battle-only" id="battle-timer">03:00</span>
             <!-- Mute button (all modes) -->
-            <button class="btn-mute btn-toggle-mute" title="Toggle sound">🔊</button>
+            <button class="btn-mute btn-toggle-mute" title="Toggle sound" aria-label="Toggle sound"></button>
         </div>
     </header>
-
-    <!-- ── HUD STRIP ──────────────────────────────────────────── -->
-    <div class="game-hud">
-        <!-- Rush: solve count + strikes (hidden in classic) -->
-        <div class="hud-chip rush-only">
-            ✓ Solved: <span class="chip-val" id="rush-solve-count">0</span>
-        </div>
-        <div class="strike-row rush-only">
-            <div class="strike-box" id="strike-1">1</div>
-            <div class="strike-box" id="strike-2">2</div>
-            <div class="strike-box" id="strike-3">3</div>
-        </div>
-
-        <!-- Battle: player vs opponent scores + race bar (hidden in classic) -->
-        <div class="hud-chip battle-only">
-            <span style="color:var(--green)">You: <strong id="player-score">0</strong></span>
-        </div>
-        <div class="race-bar-wrap battle-only">
-            <div class="race-bar-player"   id="race-bar-player"></div>
-            <div class="race-bar-opponent" id="race-bar-opponent"></div>
-        </div>
-        <div class="hud-chip battle-only">
-            <span style="color:var(--red)" id="opponent-name">Opponent</span>: <strong id="opponent-score">0</strong>
-        </div>
-    </div>
 
     <!-- ── PUZZLE STAGE ───────────────────────────────────────── -->
     <main class="puzzle-stage">
 
-        <!-- Battle: player vs opponent name plates (hidden in classic/rush) -->
-        <div class="battle-players battle-only">
-            <div class="player-side">
-                <span class="player-name" id="player-username">You</span>
-                <span class="rating-badge" id="player-rating-badge">500 Elo</span>
-                <div class="strike-row">
-                    <div class="strike-box" id="p-strike-1">1</div>
-                    <div class="strike-box" id="p-strike-2">2</div>
-                    <div class="strike-box" id="p-strike-3">3</div>
-                </div>
-            </div>
-            <span class="vs-label">VS</span>
-            <div class="player-side right">
-                <span class="player-name" id="opponent-username-plate">Opponent</span>
-                <span class="rating-badge" id="opponent-rating-badge">500 Elo</span>
-                <div class="strike-row">
-                    <div class="strike-box" id="o-strike-1">1</div>
-                    <div class="strike-box" id="o-strike-2">2</div>
-                    <div class="strike-box" id="o-strike-3">3</div>
-                </div>
-            </div>
-        </div>
-
         <!-- Puzzle image card — flex:1 so it takes all remaining height -->
         <div class="puzzle-card">
-            <div class="puzzle-loader" id="ladder-puzzle-loader">🍌 Loading…</div>
+            <div class="puzzle-loader" id="ladder-puzzle-loader">Loading…</div>
             <img id="ladder-puzzle-img" class="puzzle-img" alt="Banana puzzle" style="display:none;">
         </div>
 
-        <!-- Guess input + submit -->
+        <!-- Digit keypad: selects a number, Submit below sends it -->
+        <div class="digit-keypad">
+            <button class="btn-digit" type="button" data-val="0">0</button>
+            <button class="btn-digit" type="button" data-val="1">1</button>
+            <button class="btn-digit" type="button" data-val="2">2</button>
+            <button class="btn-digit" type="button" data-val="3">3</button>
+            <button class="btn-digit" type="button" data-val="4">4</button>
+            <button class="btn-digit" type="button" data-val="5">5</button>
+            <button class="btn-digit" type="button" data-val="6">6</button>
+            <button class="btn-digit" type="button" data-val="7">7</button>
+            <button class="btn-digit" type="button" data-val="8">8</button>
+            <button class="btn-digit" type="button" data-val="9">9</button>
+        </div>
+
+        <!-- Selected digit + Submit -->
         <form id="ladder-form" class="input-row" autocomplete="off">
             <input
                 type="text"
@@ -115,7 +82,7 @@
 
     <!-- ── ENCOURAGEMENT TOAST ────────────────────────────────── -->
     <div id="encouragement-toast" class="toast-banner" hidden>
-        <span class="toast-label" id="toast-label">💬 Keep it up!</span>
+        <span class="toast-label" id="toast-label">Keep it up!</span>
         <span id="toast-message">You are doing great!</span>
         <span class="toast-fact" id="toast-fact" hidden></span>
     </div>
@@ -124,6 +91,8 @@
     <script src="js/sound.js"></script>
     <script src="js/toast.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/keypad.js"></script>
+    <script src="js/effects.js"></script>
     <script src="js/dev-reload.js"></script>
     <script src="js/classic.js"></script>
 </body>

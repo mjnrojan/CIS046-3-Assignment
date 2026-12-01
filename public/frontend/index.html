@@ -7,16 +7,16 @@
     <link rel="stylesheet" href="style.css">
     <style>
         :root {
-            --bg-dark: #161512;
-            --bg-card: #262421;
-            --bg-card-hover: #312e2b;
-            --accent-green: #81b64c;
-            --accent-green-hover: #9ecb6b;
-            --accent-orange: #f28b24;
-            --accent-blue: #3d85c6;
+            --bg-dark: #2b2d42;
+            --bg-card: #33354d;
+            --bg-card-hover: #3a3d5c;
+            --accent-green: #a8d8a0;
+            --accent-green-hover: #bde5b6;
+            --accent-orange: #f6bd8b;
+            --accent-blue: #a9c9ee;
             --text-light: #ffffff;
-            --text-muted: #bababa;
-            --border-color: #36322d;
+            --text-muted: #c3c5de;
+            --border-color: #53567a;
         }
 
         body {
@@ -88,7 +88,7 @@
 
         .btn-hero.primary {
             background: var(--accent-green);
-            color: #ffffff;
+            color: #1f1b2e;
             border: none;
         }
 
@@ -98,20 +98,20 @@
         }
 
         .btn-hero.secondary {
-            background: #36322d;
+            background: #53567a;
             color: #ffffff;
-            border: 1px solid #45423e;
+            border: 1px solid #53567a;
         }
 
         .btn-hero.secondary:hover {
-            background: #45423e;
+            background: #53567a;
             transform: translateY(-2px);
         }
 
         /* Marker Quick Demo Credentials Card */
         .demo-credentials-card {
-            background: #1e1d1a;
-            border: 2px solid #81b64c;
+            background: #33354d;
+            border: 2px solid #a8d8a0;
             border-radius: 12px;
             padding: 1.4rem 1.8rem;
             display: flex;
@@ -130,7 +130,7 @@
         .demo-cred-title {
             font-size: 1.15rem;
             font-weight: 800;
-            color: #81b64c;
+            color: #a8d8a0;
             display: flex;
             align-items: center;
             gap: 0.5rem;
@@ -143,16 +143,16 @@
         }
 
         .account-badge {
-            background: #262421;
-            border: 1px solid #36322d;
+            background: #33354d;
+            border: 1px solid #53567a;
             border-radius: 8px;
             padding: 0.85rem 1rem;
             font-size: 0.95rem;
         }
 
         .account-badge code {
-            color: #e5c07b;
-            background: #1b1917;
+            color: #ffe08a;
+            background: #3a3d5c;
             padding: 0.15rem 0.4rem;
             border-radius: 4px;
             font-family: monospace;
@@ -191,7 +191,7 @@
 
         .mode-card:hover {
             background: var(--bg-card-hover);
-            border-color: #81b64c;
+            border-color: #a8d8a0;
             transform: translateY(-3px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
         }
@@ -229,10 +229,10 @@
             align-self: flex-start;
         }
 
-        .pill-ladder { background: #2b3a4a; color: #5dade2; }
-        .pill-rush { background: #3d301b; color: #f39c12; }
-        .pill-battle { background: #2f3b23; color: #81b64c; }
-        .pill-board { background: #33273d; color: #af7ac5; }
+        .pill-ladder { background: #3d4d6b; color: #a9c9ee; }
+        .pill-rush { background: #57485a; color: #f6bd8b; }
+        .pill-battle { background: #39514e; color: #bde5b6; }
+        .pill-board { background: #4a4166; color: #c9b3e6; }
 
         /* Thematic Defense Matrix */
         .themes-matrix {
@@ -255,7 +255,7 @@
 
         .theme-item.blue { border-left-color: var(--accent-blue); }
         .theme-item.orange { border-left-color: var(--accent-orange); }
-        .theme-item.purple { border-left-color: #af7ac5; }
+        .theme-item.purple { border-left-color: #c9b3e6; }
 
         .theme-header {
             font-weight: 800;
@@ -279,8 +279,8 @@
 
         /* Test Runner Quick Card */
         .test-harness-box {
-            background: #1b1917;
-            border: 1px solid #45423e;
+            background: #3a3d5c;
+            border: 1px solid #53567a;
             border-radius: 10px;
             padding: 1.2rem 1.5rem;
             display: flex;
@@ -304,13 +304,13 @@
 
         .test-sub {
             font-size: 0.88rem;
-            color: #888888;
+            color: #c3c5de;
         }
 
         .test-cmd {
-            background: #11100e;
-            border: 1px solid #333333;
-            color: #81b64c;
+            background: #242538;
+            border: 1px solid #484b6e;
+            color: #a8d8a0;
             padding: 0.5rem 1rem;
             border-radius: 6px;
             font-family: monospace;
@@ -318,20 +318,22 @@
             font-weight: bold;
         }
     </style>
+    <link rel="stylesheet" href="art.css">
 </head>
 <body>
     <div class="showcase-container">
         <!-- Hero Header -->
         <header class="hero-banner">
-            <h1 class="hero-title">🍌 Banana Puzzle Arena</h1>
+            <h1 class="hero-title"><img class="logo-art" src="assets/art/logo.svg" alt="Banana Puzzle Arena"></h1>
+        <img class="mascot" src="assets/art/monkey-happy.svg" alt="">
             <p class="hero-subtitle">
                 CIS046-3 Software for Enterprise — Academic Coursework & Demonstration Hub.<br>
                 A Chess.com-style competitive arithmetic puzzle arena built with defensible plain PHP &amp; JavaScript.
             </p>
             <div class="hero-actions">
                 <a href="arena.html" class="btn-hero primary">▶ Enter Arena Hub</a>
-                <a href="login.html" class="btn-hero secondary">👤 Sign In / Register</a>
-                <a href="leaderboard.html" class="btn-hero secondary">🏆 Leaderboards</a>
+                <a href="login.html" class="btn-hero secondary">Sign In / Register</a>
+                <a href="leaderboard.html" class="btn-hero secondary"><img class="px" src="assets/art/icon-trophy.svg" alt=""> Leaderboards</a>
             </div>
         </header>
 
@@ -339,11 +341,11 @@
         <section class="demo-credentials-card" aria-label="Pre-seeded Demonstration Credentials">
             <div class="demo-cred-header">
                 <div class="demo-cred-title">
-                    <span>⚡ Instant Marker Demonstration Accounts</span>
+                    <span><img class="px" src="assets/art/icon-rush.svg" alt=""> Instant Marker Demonstration Accounts</span>
                 </div>
-                <span style="font-size: 0.85rem; color: #bababa;">Multiplayer Elo Range: ±200 Points</span>
+                <span style="font-size: 0.85rem; color: #c3c5de;">Multiplayer Elo Range: ±200 Points</span>
             </div>
-            <p style="margin: 0; font-size: 0.9rem; color: #bababa; line-height: 1.45;">
+            <p style="margin: 0; font-size: 0.9rem; color: #c3c5de; line-height: 1.45;">
                 Demonstrate real-time 1v1 matchmaking by opening two separate browser windows (or one incognito window) with the pre-seeded credentials below:
             </p>
             <div class="demo-accounts-grid">
@@ -361,12 +363,12 @@
         </section>
 
         <!-- Game Modes Grid -->
-        <h2 class="section-title">🎮 Demonstratable Game Modes</h2>
+        <h2 class="section-title"><img class="px" src="assets/art/icon-banana.svg" alt=""> Demonstratable Game Modes</h2>
         <section class="modes-grid">
             <a href="classic.html" class="mode-card">
                 <div>
                     <div class="mode-header">
-                        <span class="mode-icon">🪜</span>
+                        <span class="mode-icon"><img class="px" src="assets/art/icon-ladder.svg" alt=""></span>
                         <h3 class="mode-name">Classic Ladder</h3>
                     </div>
                     <p class="mode-desc">
@@ -379,7 +381,7 @@
             <a href="rush.html" class="mode-card">
                 <div>
                     <div class="mode-header">
-                        <span class="mode-icon">⚡</span>
+                        <span class="mode-icon"><img class="px" src="assets/art/icon-rush.svg" alt=""></span>
                         <h3 class="mode-name">Puzzle Rush</h3>
                     </div>
                     <p class="mode-desc">
@@ -392,7 +394,7 @@
             <a href="battle.html" class="mode-card">
                 <div>
                     <div class="mode-header">
-                        <span class="mode-icon">⚔️</span>
+                        <span class="mode-icon"><img class="px" src="assets/art/icon-battle.svg" alt=""></span>
                         <h3 class="mode-name">1v1 Puzzle Battle</h3>
                     </div>
                     <p class="mode-desc">
@@ -405,7 +407,7 @@
             <a href="leaderboard.html" class="mode-card">
                 <div>
                     <div class="mode-header">
-                        <span class="mode-icon">🏆</span>
+                        <span class="mode-icon"><img class="px" src="assets/art/icon-trophy.svg" alt=""></span>
                         <h3 class="mode-name">Multi-Leaderboards</h3>
                     </div>
                     <p class="mode-desc">
@@ -417,7 +419,7 @@
         </section>
 
         <!-- The Four Enterprise Themes Defense Matrix -->
-        <h2 class="section-title">🏛️ Enterprise Architecture &amp; The Four Themes</h2>
+        <h2 class="section-title">Enterprise Architecture &amp; The Four Themes</h2>
         <section class="themes-matrix">
             <div class="theme-item">
                 <div class="theme-header">
@@ -459,7 +461,7 @@
         <!-- Test Runner Quick Guidance -->
         <section class="test-harness-box">
             <div class="test-text">
-                <span class="test-title">🧪 Run Automated Verification Tests</span>
+                <span class="test-title">Run Automated Verification Tests</span>
                 <span class="test-sub">Executes all 33 unit and thematic integration tests across all four themes:</span>
             </div>
             <code class="test-cmd">php tests/run_tests.php</code>

@@ -189,6 +189,8 @@ function launchMatch() {
     var oNameEl = document.getElementById('opponent-name');
     var oRatingEl = document.getElementById('opponent-rating-badge');
     if (oNameEl) oNameEl.textContent = opponentUsername;
+    var oPlateEl = document.getElementById('opponent-username-plate');
+    if (oPlateEl) oPlateEl.textContent = opponentUsername;
     if (oRatingEl) oRatingEl.textContent = opponentRating;
 
     // A bot match keeps this local end time. A live match corrects it from the server.
@@ -386,27 +388,27 @@ function updateRaceBar() {
 }
 
 /**
- * Loads a fresh puzzle from session memory cache (< 10ms).
+ * Loads the next puzzle. Answering stays locked until its picture has loaded.
  */
 function loadNextBattlePuzzle() {
     if (isBattleOver) return;
 
     var img = document.getElementById('battle-puzzle-img');
-    var input = document.getElementById('battle-input');
 
-    getPuzzle()
-        .then(function (url) {
-            img.src = url;
-            if (input) {
-                input.value = '';
-                input.disabled = false;
-                input.focus();
-            }
+    isCheckingGuess = true;
+    setAnswerControls('battle-input', 'battle-submit-btn', false);
+
+    loadPuzzleInto(img)
+        .then(function () {
+            // The match may have ended while the picture was loading
+            if (isBattleOver || playerStrikes >= 3) return;
+
             isCheckingGuess = false;
+            setAnswerControls('battle-input', 'battle-submit-btn', true);
         })
         .catch(function (err) {
             console.error('Puzzle load error:', err);
-            isCheckingGuess = false;
+            showBattleMessage('Could not load the puzzle. Please check your connection.', 'wrong');
         });
 }
 
@@ -449,6 +451,7 @@ function handleBattleSubmit(event) {
 
                 // Audio: quick solve ding on a correct battle answer
                 if (typeof playSound === 'function') { playSound('solve'); }
+                announce('game:correct', input);
 
                 updateRaceBar();
 
@@ -471,6 +474,7 @@ function handleBattleSubmit(event) {
 
                 // Audio: buzz on a wrong answer
                 if (typeof playSound === 'function') { playSound('strike'); }
+                announce('game:wrong', input);
 
                 // Immediately sync strikes
                 if (isMultiplayer) syncMultiplayerRoom();
@@ -509,13 +513,9 @@ function showBattleMessage(text, type) {
  * and room sync keep running so the opponent can try to beat their score.
  */
 function lockOutPlayer() {
-    // isCheckingGuess stays true, which blocks both the form and the digit keypad
+    // isCheckingGuess stays true as a second guard against another submit
     isCheckingGuess = true;
-
-    var input = document.getElementById('battle-input');
-    var submitBtn = document.getElementById('battle-submit-btn');
-    if (input) input.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setAnswerControls('battle-input', 'battle-submit-btn', false);
 
     showBattleMessage('3 strikes! You are out. Waiting for your opponent.', 'wrong');
     endIfBothOut();
@@ -542,10 +542,7 @@ function endBattle(reason) {
     if (roomSyncInterval) clearInterval(roomSyncInterval);
     if (opponentBotTimer) clearTimeout(opponentBotTimer);
 
-    var input = document.getElementById('battle-input');
-    var submitBtn = document.getElementById('battle-submit-btn');
-    if (input) input.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setAnswerControls('battle-input', 'battle-submit-btn', false);
 
     sendBattleResult(reason, 5);
 }
@@ -615,22 +612,24 @@ function showBattleResult(result, reason) {
 
     if (titleEl) {
         if (result.outcome === 'win') {
-            titleEl.textContent = '🏆 VICTORY!';
+            titleEl.textContent = 'VICTORY!';
             titleEl.className = 'modal-title win';
             // Audio: victory fanfare on a win
             if (typeof playSound === 'function') { playSound('levelup'); }
         } else if (result.outcome === 'loss') {
-            titleEl.textContent = '💀 DEFEAT';
+            titleEl.textContent = 'DEFEAT';
             titleEl.className = 'modal-title loss';
             // Audio: game-over sting on a loss
             if (typeof playSound === 'function') { playSound('gameover'); }
         } else {
-            titleEl.textContent = '🤝 DRAW';
+            titleEl.textContent = 'DRAW';
             titleEl.className = 'modal-title draw';
             // Audio: game-over sting on a draw (no winner)
             if (typeof playSound === 'function') { playSound('gameover'); }
         }
     }
+
+    showResultMascot(result.outcome);
 
     if (ratingBadgeEl) {
         var deltaStr = result.rating_delta >= 0 ? '+' + result.rating_delta : '' + result.rating_delta;
@@ -638,6 +637,22 @@ function showBattleResult(result, reason) {
     }
 
     if (modal) modal.hidden = false;
+
+    // Announced after the popup is visible, so the mascot has a position
+    if (result.outcome === 'win') {
+        announce('game:celebrate', document.getElementById('modal-monkey'));
+    }
+}
+
+/**
+ * Picks the monkey's pose for the result, so the mood is clear at a glance.
+ */
+function showResultMascot(outcome) {
+    var monkey = document.getElementById('modal-monkey');
+    if (!monkey) return;
+
+    var poses = { win: 'win', loss: 'sad', draw: 'idle' };
+    monkey.src = 'assets/art/monkey-' + (poses[outcome] || 'idle') + '.svg';
 }
 
 /**
@@ -690,20 +705,8 @@ function setupBattleEvents() {
         form.addEventListener('submit', handleBattleSubmit);
     }
 
-    // Digit keypad buttons (0-9) for desktop rapid tapping
-    var digitButtons = document.querySelectorAll('.btn-digit');
-    digitButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var val = btn.getAttribute('data-val');
-            var input = document.getElementById('battle-input');
-            if (input && !input.disabled && !isCheckingGuess && !isBattleOver) {
-                // Audio: click on each digit keypad tap
-                if (typeof playSound === 'function') { playSound('click'); }
-                input.value = val;
-                handleBattleSubmit(new Event('submit'));
-            }
-        });
-    });
+    // Digit buttons only select a number. Submit sends it.
+    setupKeypad('battle-input');
 
     var btnBot = document.getElementById('btn-force-bot');
     if (btnBot) {

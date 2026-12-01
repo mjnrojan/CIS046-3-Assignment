@@ -22,6 +22,9 @@ class FreesoundService
         'bgm'      => ['query' => 'chiptune puzzle background loop', 'max_duration' => 60],
     ];
 
+    /** How long to wait after a failed lookup before asking Freesound again. */
+    public const RETRY_AFTER_SECONDS = 600;
+
     /** Categories sent by the batch preload (background music is loaded on demand). */
     public const PRELOAD_CATEGORIES = ['click', 'solve', 'strike', 'levelup', 'gameover'];
 
@@ -54,14 +57,33 @@ class FreesoundService
             return $cached;
         }
 
+        // A failed lookup is slow, so do not repeat it on every page load.
+        if (self::failedRecently()) {
+            return null;
+        }
+
         $config = self::SOUND_MAP[$category];
         $url = self::search($config['query'], $config['max_duration'], self::apiKey());
 
         if ($url !== null) {
             $_SESSION['freesound_' . $category] = $url;
+        } else {
+            $_SESSION['freesound_failed_at'] = time();
         }
 
         return $url;
+    }
+
+    /**
+     * True if a lookup failed in the last RETRY_AFTER_SECONDS in this session.
+     * Why one flag for all sounds: when Freesound fails it usually fails for every
+     * sound, so trying the other four would only add more waiting.
+     * Trade-off: a single missing sound also pauses the others for a while.
+     */
+    public static function failedRecently(): bool
+    {
+        return isset($_SESSION['freesound_failed_at'])
+            && (time() - $_SESSION['freesound_failed_at']) < self::RETRY_AFTER_SECONDS;
     }
 
     /**

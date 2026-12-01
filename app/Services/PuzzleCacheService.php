@@ -16,6 +16,9 @@ class PuzzleCacheService
     public const MAX_CACHE_SIZE = 50;
     public const REFILL_BATCH_SIZE = 2;
 
+    /** warmup only fetches when fewer than this many puzzles are cached. */
+    public const REFILL_LOW_MARK = 3;
+
     private const API_URL = 'https://marcconrad.com/uob/banana/api.php?out=json&base64=no';
 
     /**

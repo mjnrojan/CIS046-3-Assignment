@@ -18,11 +18,11 @@ function showEncouragementToast(message, fact, label) {
 
     if (!toast) return;
 
-    if (labelEl) labelEl.textContent = label || '💬 Keep it up!';
+    if (labelEl) labelEl.textContent = label || 'Keep it up!';
     if (msgEl)   msgEl.textContent   = message || 'You are doing great!';
 
     if (fact && factEl) {
-        factEl.textContent = '🔢 ' + fact;
+        factEl.textContent = fact;
         factEl.hidden = false;
     } else if (factEl) {
         factEl.hidden = true;
@@ -69,5 +69,5 @@ function fetchAndShowToast(digit, label) {
  * or battle match is being prepared.
  */
 function showLoadingTip(customLabel) {
-    fetchAndShowToast(null, customLabel || '🍌 Math Fact');
+    fetchAndShowToast(null, customLabel || 'Math Fact');
 }

@@ -7,30 +7,8 @@
     <link rel="stylesheet" href="game.css">
     <style>
         /* Battle-specific digit keypad */
-        .digit-keypad {
-            display: flex;
-            gap: 0.4rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            max-width: 360px;
-            width: 100%;
-            flex-shrink: 0;
-        }
-        .btn-digit {
-            width: 52px;
-            height: 44px;
-            font-size: 1.1rem;
-            font-weight: 800;
-            background: var(--panel2);
-            color: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.1s;
-        }
-        .btn-digit:hover { background: #2a2a40; }
-        .btn-digit:active { transform: scale(0.95); }
     </style>
+    <link rel="stylesheet" href="art.css">
 </head>
 <!-- mode-battle hides .classic-only and .rush-only via game.css -->
 <body class="mode-battle">
@@ -39,11 +17,11 @@
     <header class="game-header">
         <div class="header-left">
             <a href="arena.html" class="btn-back" onclick="if(typeof playSound==='function')playSound('click')">⬅ Arena</a>
-            <span class="mode-label">⚔️ Puzzle Battle</span>
+            <span class="mode-label ico ico-battle">Puzzle Battle</span>
         </div>
         <div class="header-right">
             <span class="timer-badge" id="battle-timer">03:00</span>
-            <button class="btn-mute btn-toggle-mute" title="Toggle sound">🔊</button>
+            <button class="btn-mute btn-toggle-mute" title="Toggle sound" aria-label="Toggle sound"></button>
         </div>
     </header>
 
@@ -94,7 +72,21 @@
             <img id="battle-puzzle-img" class="puzzle-img" alt="Banana Battle puzzle">
         </div>
 
-        <!-- Typed input row -->
+        <!-- Digit keypad: selects a number, Submit below sends it -->
+        <div class="digit-keypad">
+            <button class="btn-digit" type="button" data-val="0">0</button>
+            <button class="btn-digit" type="button" data-val="1">1</button>
+            <button class="btn-digit" type="button" data-val="2">2</button>
+            <button class="btn-digit" type="button" data-val="3">3</button>
+            <button class="btn-digit" type="button" data-val="4">4</button>
+            <button class="btn-digit" type="button" data-val="5">5</button>
+            <button class="btn-digit" type="button" data-val="6">6</button>
+            <button class="btn-digit" type="button" data-val="7">7</button>
+            <button class="btn-digit" type="button" data-val="8">8</button>
+            <button class="btn-digit" type="button" data-val="9">9</button>
+        </div>
+
+        <!-- Selected digit + Submit -->
         <form id="battle-form" class="input-row" autocomplete="off">
             <input
                 id="battle-input"
@@ -111,20 +103,6 @@
             <button id="battle-submit-btn" class="btn-submit" type="submit">Submit</button>
         </form>
 
-        <!-- Quick digit keypad (0-9) for rapid tapping -->
-        <div class="digit-keypad">
-            <button class="btn-digit" type="button" data-val="0">0</button>
-            <button class="btn-digit" type="button" data-val="1">1</button>
-            <button class="btn-digit" type="button" data-val="2">2</button>
-            <button class="btn-digit" type="button" data-val="3">3</button>
-            <button class="btn-digit" type="button" data-val="4">4</button>
-            <button class="btn-digit" type="button" data-val="5">5</button>
-            <button class="btn-digit" type="button" data-val="6">6</button>
-            <button class="btn-digit" type="button" data-val="7">7</button>
-            <button class="btn-digit" type="button" data-val="8">8</button>
-            <button class="btn-digit" type="button" data-val="9">9</button>
-        </div>
-
         <!-- Feedback line -->
         <div id="battle-feedback" class="status-line" role="status"></div>
     </main>
@@ -132,7 +110,7 @@
     <!-- ── MATCHMAKING QUEUE OVERLAY ─────────────────────────── -->
     <div id="matchmaking-modal" class="queue-overlay">
         <div class="queue-card">
-            <div class="queue-spinner">🍌</div>
+            <img class="mascot" src="assets/art/monkey-idle.svg" alt="">
             <div class="queue-title" id="queue-title">Finding Opponent…</div>
             <p class="queue-status" id="queue-subtitle">
                 Searching for players near your Elo (±200 range).
@@ -151,7 +129,8 @@
     <!-- ── MATCH SUMMARY MODAL ────────────────────────────────── -->
     <div id="battle-modal" class="modal-overlay" hidden>
         <div class="modal-card">
-            <div class="modal-title win" id="modal-title">🏆 VICTORY!</div>
+            <img class="mascot" id="modal-monkey" src="assets/art/monkey-idle.svg" alt="">
+            <div class="modal-title win" id="modal-title">VICTORY!</div>
             <p class="modal-rating" id="modal-subtitle">Match concluded.</p>
             <div class="modal-score">
                 <strong id="modal-player-score" style="color:var(--green)">0</strong>
@@ -166,17 +145,11 @@
         </div>
     </div>
 
-    <!-- ── ENCOURAGEMENT TOAST ────────────────────────────────── -->
-    <div id="encouragement-toast" class="toast-banner" hidden>
-        <span class="toast-label" id="toast-label">💬 Keep it up!</span>
-        <span id="toast-message">You are doing great!</span>
-        <span class="toast-fact" id="toast-fact" hidden></span>
-    </div>
-
     <!-- ── SCRIPTS ────────────────────────────────────────────── -->
     <script src="js/sound.js"></script>
-    <script src="js/toast.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/keypad.js"></script>
+    <script src="js/effects.js"></script>
     <script src="js/battle.js"></script>
     <script src="js/dev-reload.js"></script>
 </body>

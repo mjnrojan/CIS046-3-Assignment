@@ -18,10 +18,9 @@ var currentMode = 'rush';
  * Formats rank number with podium medals for top 3 positions.
  */
 function formatRank(rank) {
-    if (rank === 1) return '<span class="medal-1">🥇 1</span>';
-    if (rank === 2) return '<span class="medal-2">🥈 2</span>';
-    if (rank === 3) return '<span class="medal-3">🥉 3</span>';
-    return '<span style="color: #888888;">#' + rank + '</span>';
+    // rank is a number from our own server, so it is safe inside the HTML
+    if (rank <= 3) return '<img class="px" src="assets/art/medal-' + rank + '.svg" alt="Rank ' + rank + '"> ' + rank;
+    return '<span style="color: var(--muted);">#' + rank + '</span>';
 }
 
 /**
@@ -80,7 +79,7 @@ function fetchLeaderboard(mode) {
                 var row = data.rankings[i];
                 var rowClass = row.is_self ? ' class="is-self"' : '';
                 var youBadge = row.is_self ? ' <span class="you-badge">YOU</span>' : '';
-                var nodeBadge = (mode === 'ladder' && row.node) ? ' <small style="color: #888888;">(Node #' + row.node + ')</small>' : '';
+                var nodeBadge = (mode === 'ladder' && row.node) ? ' <small style="color: var(--muted);">(Node #' + row.node + ')</small>' : '';
 
                 html += '<tr' + rowClass + '>';
                 html += '<td class="rank-cell">' + formatRank(row.rank) + '</td>';
@@ -94,7 +93,7 @@ function fetchLeaderboard(mode) {
         .catch(function (err) {
             console.error('Leaderboard error:', err);
             if (tbody) {
-                tbody.innerHTML = '<tr><td colspan="3" class="empty-row" style="color: #e06c75;">Failed to load leaderboard. Please try again.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-row" style="color: var(--red);">Failed to load leaderboard. Please try again.</td></tr>';
             }
         });
 }

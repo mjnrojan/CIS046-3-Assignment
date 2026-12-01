@@ -33,7 +33,10 @@ function configureRushMode() {
     if (modeParam === 'survival') {
         isSurvivalMode = true;
         currentModeKey = 'survival';
-        if (modeLabel) modeLabel.textContent = '💀 Survival Mode';
+        if (modeLabel) {
+            modeLabel.textContent = 'Survival Mode';
+            modeLabel.classList.replace('ico-rush', 'ico-skull');
+        }
         if (timerEl) timerEl.textContent = 'SURVIVAL';
 
         // In survival only 1 strike is allowed — hide extra indicators
@@ -52,7 +55,7 @@ function configureRushMode() {
         currentModeKey = durationSeconds === 60 ? '1m' : (durationSeconds === 600 ? '10m' : '5m');
 
         if (modeLabel) {
-            modeLabel.textContent = '⚡ ' + (durationSeconds / 60) + '-Minute Rush';
+            modeLabel.textContent = (durationSeconds / 60) + '-Minute Rush';
         }
         updateTimerDisplay();
     }
@@ -127,22 +130,25 @@ function loadNextRushPuzzle() {
     if (isGameOver) return;
 
     var img = document.getElementById('rush-puzzle-img');
-    var input = document.getElementById('rush-input');
 
     if (solvedCount === 0 && typeof showLoadingTip === 'function') {
-        showLoadingTip('⚡ Rush Tip');
+        showLoadingTip('Rush Tip');
     }
 
-    getPuzzle()
-        .then(function (url) {
-            img.src = url;
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
+    // No answering until the new picture is on screen
+    setAnswerControls('rush-input', 'btn-rush-submit', false);
+
+    loadPuzzleInto(img)
+        .then(function () {
+            if (!isGameOver) setAnswerControls('rush-input', 'btn-rush-submit', true);
         })
         .catch(function (err) {
             console.error('Puzzle load error:', err);
+            var feedback = document.getElementById('rush-feedback');
+            if (feedback) {
+                feedback.textContent = 'Could not load the puzzle. Please refresh the page.';
+                feedback.className = 'rush-feedback wrong';
+            }
         });
 }
 
@@ -158,10 +164,7 @@ function endRushGame(reason) {
         clearInterval(timerInterval);
     }
 
-    var input = document.getElementById('rush-input');
-    var submitBtn = document.getElementById('btn-rush-submit');
-    if (input) input.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setAnswerControls('rush-input', 'btn-rush-submit', false);
 
     // Audio: game-over sting when the run ends
     if (typeof playSound === 'function') { playSound('gameover'); }
@@ -186,8 +189,15 @@ function endRushGame(reason) {
             if (scoreVal) scoreVal.textContent = solvedCount;
             if (highBadge && result.is_new_high_score) {
                 highBadge.hidden = false;
+                // A new best earns the cheering pose
+                document.getElementById('summary-monkey').src = 'assets/art/monkey-win.svg';
             }
             if (modal) modal.hidden = false;
+
+            // Announced after the popup is visible, so the mascot has a position
+            if (result.is_new_high_score) {
+                announce('game:celebrate', document.getElementById('summary-monkey'));
+            }
         })
         .catch(function (err) {
             console.error('Error saving rush score:', err);
@@ -202,6 +212,8 @@ function endRushGame(reason) {
 function setupRushEvents() {
     var form = document.getElementById('rush-form');
     if (!form) return;
+
+    setupKeypad('rush-input');
 
     form.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -235,6 +247,7 @@ function setupRushEvents() {
 
                     // Audio: quick positive ding on a correct solve
                     if (typeof playSound === 'function') { playSound('solve'); }
+                    announce('game:correct', input);
 
                     // Toast: show affirmation + math fact for solved digit
                     if (typeof fetchAndShowToast === 'function') {
@@ -253,10 +266,11 @@ function setupRushEvents() {
 
                     // Audio: buzz on a wrong answer
                     if (typeof playSound === 'function') { playSound('strike'); }
+                    announce('game:wrong', input);
 
                     // Toast: show encouragement toast on strike
                     if (typeof fetchAndShowToast === 'function') {
-                        fetchAndShowToast(Number(guessText), '⚡ Strike ' + strikeCount + ' / 3');
+                        fetchAndShowToast(Number(guessText), 'Strike ' + strikeCount + ' / 3');
                     }
 
                     var strikeBox = document.getElementById('strike-' + strikeCount);
