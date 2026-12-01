@@ -91,16 +91,14 @@ function loadNextLadderPuzzle() {
     // Show a fun number fact while the puzzle loads
     if (typeof showLoadingTip === 'function') { showLoadingTip(); }
 
-    getPuzzle()
-        .then(function (url) {
-            img.onload = function () {
-                if (loader) loader.style.display = 'none';
-                img.style.display = 'block';
-            };
-            img.src = url;
+    // No answering until the new picture is on screen
+    setAnswerControls('ladder-guess-input', 'btn-ladder-submit', false);
 
-            var input = document.getElementById('ladder-guess-input');
-            if (input) { input.value = ''; input.focus(); }
+    loadPuzzleInto(img)
+        .then(function () {
+            if (loader) loader.style.display = 'none';
+            img.style.display = 'block';
+            setAnswerControls('ladder-guess-input', 'btn-ladder-submit', true);
         })
         .catch(function () {
             if (loader) loader.style.display = 'none';
@@ -118,6 +116,8 @@ function loadNextLadderPuzzle() {
 function setupLadderEvents() {
     var form = document.getElementById('ladder-form');
     if (!form) return;
+
+    setupKeypad('ladder-guess-input');
 
     form.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -184,6 +184,9 @@ function setupLadderEvents() {
                         fetchAndShowToast(Number(guessText), '✓ Correct!');
                     }
 
+                    // This puzzle is used up, so lock answering during the pause
+                    setAnswerControls('ladder-guess-input', 'btn-ladder-submit', false);
+
                     // Load next puzzle after a short celebration pause
                     setTimeout(function () { loadNextLadderPuzzle(); }, 1200);
                 }
@@ -194,7 +197,8 @@ function setupLadderEvents() {
             })
             .finally(function () {
                 isSubmitting = false;
-                submitBtn.disabled = false;
+                // Stay locked if the answer box is locked for the next puzzle
+                submitBtn.disabled = input.disabled;
             });
     });
 }

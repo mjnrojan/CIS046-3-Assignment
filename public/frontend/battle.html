@@ -7,29 +7,6 @@
     <link rel="stylesheet" href="game.css">
     <style>
         /* Battle-specific digit keypad */
-        .digit-keypad {
-            display: flex;
-            gap: 0.4rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            max-width: 360px;
-            width: 100%;
-            flex-shrink: 0;
-        }
-        .btn-digit {
-            width: 52px;
-            height: 44px;
-            font-size: 1.1rem;
-            font-weight: 800;
-            background: var(--panel2);
-            color: var(--white);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background 0.1s;
-        }
-        .btn-digit:hover { background: #2a2a40; }
-        .btn-digit:active { transform: scale(0.95); }
     </style>
 </head>
 <!-- mode-battle hides .classic-only and .rush-only via game.css -->
@@ -94,7 +71,21 @@
             <img id="battle-puzzle-img" class="puzzle-img" alt="Banana Battle puzzle">
         </div>
 
-        <!-- Typed input row -->
+        <!-- Digit keypad: selects a number, Submit below sends it -->
+        <div class="digit-keypad">
+            <button class="btn-digit" type="button" data-val="0">0</button>
+            <button class="btn-digit" type="button" data-val="1">1</button>
+            <button class="btn-digit" type="button" data-val="2">2</button>
+            <button class="btn-digit" type="button" data-val="3">3</button>
+            <button class="btn-digit" type="button" data-val="4">4</button>
+            <button class="btn-digit" type="button" data-val="5">5</button>
+            <button class="btn-digit" type="button" data-val="6">6</button>
+            <button class="btn-digit" type="button" data-val="7">7</button>
+            <button class="btn-digit" type="button" data-val="8">8</button>
+            <button class="btn-digit" type="button" data-val="9">9</button>
+        </div>
+
+        <!-- Selected digit + Submit -->
         <form id="battle-form" class="input-row" autocomplete="off">
             <input
                 id="battle-input"
@@ -110,20 +101,6 @@
             >
             <button id="battle-submit-btn" class="btn-submit" type="submit">Submit</button>
         </form>
-
-        <!-- Quick digit keypad (0-9) for rapid tapping -->
-        <div class="digit-keypad">
-            <button class="btn-digit" type="button" data-val="0">0</button>
-            <button class="btn-digit" type="button" data-val="1">1</button>
-            <button class="btn-digit" type="button" data-val="2">2</button>
-            <button class="btn-digit" type="button" data-val="3">3</button>
-            <button class="btn-digit" type="button" data-val="4">4</button>
-            <button class="btn-digit" type="button" data-val="5">5</button>
-            <button class="btn-digit" type="button" data-val="6">6</button>
-            <button class="btn-digit" type="button" data-val="7">7</button>
-            <button class="btn-digit" type="button" data-val="8">8</button>
-            <button class="btn-digit" type="button" data-val="9">9</button>
-        </div>
 
         <!-- Feedback line -->
         <div id="battle-feedback" class="status-line" role="status"></div>
@@ -177,6 +154,7 @@
     <script src="js/sound.js"></script>
     <script src="js/toast.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/keypad.js"></script>
     <script src="js/battle.js"></script>
     <script src="js/dev-reload.js"></script>
 </body>

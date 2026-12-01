@@ -386,27 +386,27 @@ function updateRaceBar() {
 }
 
 /**
- * Loads a fresh puzzle from session memory cache (< 10ms).
+ * Loads the next puzzle. Answering stays locked until its picture has loaded.
  */
 function loadNextBattlePuzzle() {
     if (isBattleOver) return;
 
     var img = document.getElementById('battle-puzzle-img');
-    var input = document.getElementById('battle-input');
 
-    getPuzzle()
-        .then(function (url) {
-            img.src = url;
-            if (input) {
-                input.value = '';
-                input.disabled = false;
-                input.focus();
-            }
+    isCheckingGuess = true;
+    setAnswerControls('battle-input', 'battle-submit-btn', false);
+
+    loadPuzzleInto(img)
+        .then(function () {
+            // The match may have ended while the picture was loading
+            if (isBattleOver || playerStrikes >= 3) return;
+
             isCheckingGuess = false;
+            setAnswerControls('battle-input', 'battle-submit-btn', true);
         })
         .catch(function (err) {
             console.error('Puzzle load error:', err);
-            isCheckingGuess = false;
+            showBattleMessage('Could not load the puzzle. Please check your connection.', 'wrong');
         });
 }
 
@@ -509,13 +509,9 @@ function showBattleMessage(text, type) {
  * and room sync keep running so the opponent can try to beat their score.
  */
 function lockOutPlayer() {
-    // isCheckingGuess stays true, which blocks both the form and the digit keypad
+    // isCheckingGuess stays true as a second guard against another submit
     isCheckingGuess = true;
-
-    var input = document.getElementById('battle-input');
-    var submitBtn = document.getElementById('battle-submit-btn');
-    if (input) input.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setAnswerControls('battle-input', 'battle-submit-btn', false);
 
     showBattleMessage('3 strikes! You are out. Waiting for your opponent.', 'wrong');
     endIfBothOut();
@@ -542,10 +538,7 @@ function endBattle(reason) {
     if (roomSyncInterval) clearInterval(roomSyncInterval);
     if (opponentBotTimer) clearTimeout(opponentBotTimer);
 
-    var input = document.getElementById('battle-input');
-    var submitBtn = document.getElementById('battle-submit-btn');
-    if (input) input.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setAnswerControls('battle-input', 'battle-submit-btn', false);
 
     sendBattleResult(reason, 5);
 }
@@ -690,20 +683,8 @@ function setupBattleEvents() {
         form.addEventListener('submit', handleBattleSubmit);
     }
 
-    // Digit keypad buttons (0-9) for desktop rapid tapping
-    var digitButtons = document.querySelectorAll('.btn-digit');
-    digitButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var val = btn.getAttribute('data-val');
-            var input = document.getElementById('battle-input');
-            if (input && !input.disabled && !isCheckingGuess && !isBattleOver) {
-                // Audio: click on each digit keypad tap
-                if (typeof playSound === 'function') { playSound('click'); }
-                input.value = val;
-                handleBattleSubmit(new Event('submit'));
-            }
-        });
-    });
+    // Digit buttons only select a number. Submit sends it.
+    setupKeypad('battle-input');
 
     var btnBot = document.getElementById('btn-force-bot');
     if (btnBot) {

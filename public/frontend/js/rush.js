@@ -127,22 +127,25 @@ function loadNextRushPuzzle() {
     if (isGameOver) return;
 
     var img = document.getElementById('rush-puzzle-img');
-    var input = document.getElementById('rush-input');
 
     if (solvedCount === 0 && typeof showLoadingTip === 'function') {
         showLoadingTip('⚡ Rush Tip');
     }
 
-    getPuzzle()
-        .then(function (url) {
-            img.src = url;
-            if (input) {
-                input.value = '';
-                input.focus();
-            }
+    // No answering until the new picture is on screen
+    setAnswerControls('rush-input', 'btn-rush-submit', false);
+
+    loadPuzzleInto(img)
+        .then(function () {
+            if (!isGameOver) setAnswerControls('rush-input', 'btn-rush-submit', true);
         })
         .catch(function (err) {
             console.error('Puzzle load error:', err);
+            var feedback = document.getElementById('rush-feedback');
+            if (feedback) {
+                feedback.textContent = 'Could not load the puzzle. Please refresh the page.';
+                feedback.className = 'rush-feedback wrong';
+            }
         });
 }
 
@@ -158,10 +161,7 @@ function endRushGame(reason) {
         clearInterval(timerInterval);
     }
 
-    var input = document.getElementById('rush-input');
-    var submitBtn = document.getElementById('btn-rush-submit');
-    if (input) input.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setAnswerControls('rush-input', 'btn-rush-submit', false);
 
     // Audio: game-over sting when the run ends
     if (typeof playSound === 'function') { playSound('gameover'); }
@@ -202,6 +202,8 @@ function endRushGame(reason) {
 function setupRushEvents() {
     var form = document.getElementById('rush-form');
     if (!form) return;
+
+    setupKeypad('rush-input');
 
     form.addEventListener('submit', function (event) {
         event.preventDefault();
