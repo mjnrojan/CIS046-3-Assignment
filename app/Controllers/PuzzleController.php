@@ -78,13 +78,17 @@ class PuzzleController
     }
 
     /**
-     * GET /api/warmup.php — called by the arena hub so the first puzzle of any
-     * mode loads from memory. Uses a bigger batch (5) than the in-game refill (2)
-     * because the player is still on the menu screen.
+     * GET /api/warmup.php — called by the arena hub, and by the games after each
+     * puzzle. It fetches only when the cache is low, and only a small batch.
+     * Why: the local PHP server handles one request at a time, so every fetch
+     * here makes the other player wait. Trade-off: the cache stays small, so a
+     * long Banana API outage is covered for only a few puzzles.
      */
     public static function warmup(): void
     {
-        PuzzleCacheService::replenish(5);
+        if (PuzzleCacheService::stats()['count'] < PuzzleCacheService::REFILL_LOW_MARK) {
+            PuzzleCacheService::replenish(PuzzleCacheService::REFILL_BATCH_SIZE);
+        }
 
         $stats = PuzzleCacheService::stats();
 
