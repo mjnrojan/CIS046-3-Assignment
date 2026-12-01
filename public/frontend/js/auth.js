@@ -61,8 +61,9 @@ function handleRegister(event) {
 
     sendCredentials('/api/register.php', username, password)
         .then(function () {
-            showMessage('Account created. You can now log in.');
+            // Switch forms first: toggleForms clears the message line
             toggleForms();
+            showMessage('Account created. You can now log in.');
         })
         .catch(function (error) {
             showMessage(error.message);
