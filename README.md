@@ -210,8 +210,7 @@ Passing does not mean every feature is tested. Some checks only use values creat
 ├── tests/run_tests.php
 ├── tools/                      # preflight.php (setup checks), make_art.py (art)
 ├── start.bat                   # Launcher
-├── .env.example                # Settings template (the real .env is not committed)
-└── AGENTS.md                   # Working rules for the project
+└── .env.example                # Settings template (the real .env is not committed)
 ```
 
 ---
