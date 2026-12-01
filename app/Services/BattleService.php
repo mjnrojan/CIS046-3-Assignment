@@ -16,7 +16,53 @@ class BattleService
     private const BOT_NAMES = ['Grandmaster Banana', 'Puzzle Striker', 'Ape Rival', 'Monkey Master', 'Blitz Kong'];
 
     /**
-     * Returns username, rating and last 5 matches, or null if the user is missing.
+     * Counts a player's live matches: played, wins, losses, draws and win streaks.
+     * Why it reads finished rooms instead of battle_matches: the server closes a
+     * room exactly once and decides the winner itself. battle_matches also holds
+     * unrated bot games and older rows that browsers reported, sometimes twice.
+     * Trade-off: matches played before this server-side result are not counted.
+     */
+    public static function record(int $userId): array
+    {
+        $stmt = Database::getConnection()->prepare(
+            'SELECT winner_id FROM battle_rooms
+             WHERE status = "finished" AND (player1_id = ? OR player2_id = ?)
+             ORDER BY updated_at ASC, started_at ASC'
+        );
+        $stmt->execute([$userId, $userId]);
+
+        return self::countResults($stmt->fetchAll(PDO::FETCH_COLUMN), $userId);
+    }
+
+    /**
+     * Turns a list of winner ids, oldest match first, into totals and streaks.
+     * A null winner is a draw. A loss or a draw ends the current win streak.
+     * It needs no database, so it is easy to test on its own.
+     */
+    public static function countResults(array $winnerIds, int $userId): array
+    {
+        $record = ['played' => 0, 'wins' => 0, 'losses' => 0, 'draws' => 0, 'current_streak' => 0, 'best_streak' => 0];
+
+        foreach ($winnerIds as $winnerId) {
+            $record['played']++;
+
+            if ($winnerId !== null && (int) $winnerId === $userId) {
+                $record['wins']++;
+                $record['current_streak']++;
+                $record['best_streak'] = max($record['best_streak'], $record['current_streak']);
+                continue;
+            }
+
+            $record[$winnerId === null ? 'draws' : 'losses']++;
+            $record['current_streak'] = 0;
+        }
+
+        return $record;
+    }
+
+    /**
+     * Returns username, rating, live match record and last 5 matches,
+     * or null if the user is missing.
      */
     public static function summary(int $userId): ?array
     {
@@ -42,6 +88,7 @@ class BattleService
         return [
             'username'       => $user['username'],
             'battle_rating'  => (int) $user['battle_rating'],
+            'record'         => self::record($userId),
             'recent_matches' => $historyStmt->fetchAll(),
         ];
     }
