@@ -1,20 +1,20 @@
 /**
  * Base design system for Banana Puzzle Arena.
- * Employs a Chess.com-inspired dark aesthetic (#161512 / #262421 / #81b64c)
+ * Employs a Chess.com-inspired dark aesthetic (#2b2d42 / #33354d / #a8d8a0)
  * with responsive cards, accessible contrast, and clean typography.
  */
 
 :root {
-    --bg-dark: #161512;
-    --card-bg: #262421;
-    --card-border: #36322d;
-    --input-bg: #1b1917;
-    --input-border: #45423e;
+    --bg-dark: #2b2d42;
+    --card-bg: #33354d;
+    --card-border: #53567a;
+    --input-bg: #3a3d5c;
+    --input-border: #53567a;
     --text-primary: #ffffff;
-    --text-muted: #bababa;
-    --accent-green: #81b64c;
-    --accent-green-hover: #95c95d;
-    --accent-red: #e74c3c;
+    --text-muted: #c3c5de;
+    --accent-green: #a8d8a0;
+    --accent-green-hover: #bde5b6;
+    --accent-red: #f2a6a0;
 }
 
 [hidden] {
@@ -97,7 +97,7 @@ input[type="password"]:focus,
 input[type="number"]:focus {
     outline: none;
     border-color: var(--accent-green);
-    box-shadow: 0 0 0 3px rgba(129, 182, 76, 0.25);
+    box-shadow: 0 0 0 3px rgba(168, 216, 160, 0.25);
 }
 
 button[type="submit"],
@@ -106,15 +106,14 @@ button[type="submit"],
     width: 100%;
     padding: 0.9rem;
     background: var(--accent-green);
-    color: #ffffff;
+    color: #1f1b2e;
     font-size: 1.1rem;
     font-weight: 700;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     transition: background 0.15s ease, transform 0.08s ease;
-    box-sizing: border-box;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
 }
 
 button[type="submit"]:hover,
@@ -132,7 +131,7 @@ button[type="submit"]:active,
     font-size: 0.95rem;
     font-weight: 600;
     margin: 1.25rem 0 0.5rem 0;
-    color: #e67e22;
+    color: #f6bd8b;
 }
 
 #toggle-text {

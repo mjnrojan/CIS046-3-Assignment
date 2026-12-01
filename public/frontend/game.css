@@ -16,16 +16,16 @@
 
 /* ── Design Tokens ──────────────────────────────────────── */
 :root {
-    --bg:        #0d0d14;
-    --panel:     #15151f;
-    --panel2:    #1c1c2a;
-    --border:    #2a2a3d;
-    --green:     #6fcf5a;
-    --gold:      #f5c842;
-    --red:       #e05c5c;
-    --orange:    #f28b24;
-    --muted:     #8888aa;
-    --text:      #e8e8f0;
+    --bg:        #2b2d42;
+    --panel:     #33354d;
+    --panel2:    #3a3d5c;
+    --border:    #53567a;
+    --green:     #a8d8a0;
+    --gold:      #ffe08a;
+    --red:       #f2a6a0;
+    --orange:    #f6bd8b;
+    --muted:     #c3c5de;
+    --text:      #fdf6e3;
     --white:     #ffffff;
 }
 
@@ -45,7 +45,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(13,13,20,0.98);
+    background: rgba(31, 32, 48,0.98);
     border-bottom: 1px solid var(--border);
     padding: 0.55rem 1.25rem;
     flex-shrink: 0;             /* never collapse */
@@ -68,7 +68,7 @@ body {
     white-space: nowrap;
     transition: color 0.15s, border-color 0.15s;
 }
-.btn-back:hover { color: var(--white); border-color: #555577; }
+.btn-back:hover { color: var(--white); border-color: #7e82aa; }
 
 /* Mode label (Rush / Battle — hidden in Classic) */
 .mode-label {
@@ -184,7 +184,7 @@ body {
     justify-content: center;
     font-size: 0.85rem;
     font-weight: 800;
-    color: #42425a;
+    color: #7e82aa;
     transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
 }
 .strike-box.active,
@@ -209,9 +209,9 @@ body {
 
 /* Reward badge (Classic) */
 .reward-badge {
-    background: rgba(245,200,66,0.12);
+    background: rgba(255, 224, 138,0.12);
     color: var(--gold);
-    border: 1px solid rgba(245,200,66,0.3);
+    border: 1px solid rgba(255, 224, 138,0.3);
     padding: 0.25rem 0.75rem;
     border-radius: 14px;
     font-size: 0.82rem;
@@ -289,9 +289,9 @@ body {
     cursor: pointer;
     transition: background 0.1s;
 }
-.btn-digit:hover    { background: #2a2a40; }
+.btn-digit:hover    { background: #484b6e; }
 .btn-digit:active   { transform: scale(0.95); }
-.btn-digit.selected { background: var(--green); border-color: var(--green); color: #0d1a09; }
+.btn-digit.selected { background: var(--green); border-color: var(--green); color: #1f1b2e; }
 .btn-digit:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ── Input Row ───────────────────────────────────────────── */
@@ -317,7 +317,7 @@ body {
     outline: none;
     flex-shrink: 0;
 }
-.input-digit:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(111,207,90,0.2); }
+.input-digit:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(168, 216, 160,0.2); }
 
 .btn-submit {
     flex: 1;
@@ -325,13 +325,13 @@ body {
     font-size: 1rem;
     font-weight: 800;
     background: var(--green);
-    color: #0d1a09;
+    color: #1f1b2e;
     border: none;
     border-radius: 10px;
     cursor: pointer;
     transition: background 0.15s, transform 0.08s;
 }
-.btn-submit:hover  { background: #82e06d; }
+.btn-submit:hover  { background: #bde5b6; }
 .btn-submit:active { transform: scale(0.97); }
 .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -381,35 +381,34 @@ body {
     text-align: center;
 }
 
-/* ── Encouragement Toast ─────────────────────────────────── */
+/* ── Encouragement Strip ─────────────────────────────────── */
+/* The message has its own strip at the bottom of the page. It is part of the
+   layout, not floating on top, so it can never cover the puzzle or buttons. */
 .toast-banner {
-    position: fixed;
-    top: 3.75rem;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0.75rem 1.25rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text);
-    max-width: 480px;
-    width: 90%;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    column-gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    line-height: 1.35;
     text-align: center;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.7);
-    z-index: 500;
-    pointer-events: none;
-    animation: toastDrop 0.2s ease-out;
+    color: var(--muted);
+    animation: toastFade 0.4s ease-out;
 }
-@keyframes toastDrop {
-    from { opacity: 0; transform: translate(-50%, -10px); }
-    to   { opacity: 1; transform: translate(-50%, 0); }
+@keyframes toastFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
-.toast-banner[hidden] { display: none !important; }
+/* While empty the strip stays in place but invisible, so the puzzle does not jump */
+.toast-banner[hidden] { visibility: hidden; }
 .toast-fact[hidden]   { display: none !important; }
-.toast-label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
-.toast-fact  { color: var(--gold); font-size: 0.84rem; margin-top: 0.3rem; display: block; }
+.toast-label { font-weight: 800; color: var(--text); }
+.toast-fact  { color: var(--gold); }
 
 /* ── Mode visibility rules ───────────────────────────────── */
 /* Classic — hide Rush/Battle-only panels */
@@ -458,7 +457,7 @@ body.mode-battle .rush-only     { display: none !important; }
 
 .btn-modal-action {
     background: var(--green);
-    color: #0d1a09;
+    color: #1f1b2e;
     border: none;
     border-radius: 10px;
     padding: 0.75rem 1.5rem;
@@ -467,13 +466,13 @@ body.mode-battle .rush-only     { display: none !important; }
     cursor: pointer;
     transition: background 0.15s;
 }
-.btn-modal-action:hover { background: #82e06d; }
+.btn-modal-action:hover { background: #bde5b6; }
 .btn-modal-action.secondary {
     background: var(--panel2);
     color: var(--text);
     border: 1px solid var(--border);
 }
-.btn-modal-action.secondary:hover { border-color: #555577; }
+.btn-modal-action.secondary:hover { border-color: #7e82aa; }
 
 /* ── Matchmaking overlay (Battle) ────────────────────────── */
 .queue-overlay {
@@ -498,11 +497,6 @@ body.mode-battle .rush-only     { display: none !important; }
     flex-direction: column;
     gap: 1rem;
 }
-.queue-spinner {
-    font-size: 2rem;
-    animation: spin 1.5s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
 .queue-title   { font-size: 1.3rem; font-weight: 900; color: var(--white); }
 .queue-status  { font-size: 0.88rem; color: var(--muted); }
 .queue-timer   { font-size: 1.1rem; font-weight: 700; color: var(--gold); font-family: monospace; }

@@ -1,0 +1,92 @@
+/**
+ * art.css — how the pixel art is shown. Linked by every page.
+ * The pictures are made by tools/make_art.py and live in assets/art/.
+ */
+
+/* Keeps the squares sharp when a small picture is shown large */
+.px, .ico::before, .mascot, .logo-art, .btn-toggle-mute::before {
+    image-rendering: pixelated;
+}
+
+/* An <img> icon that sits in a line of text and grows with the font */
+.px {
+    width: 1.35em;
+    height: 1.35em;
+    vertical-align: -0.3em;
+}
+
+/* Medals carry a number, so they need to be bigger than other icons */
+.rank-cell .px {
+    width: 28px;
+    height: 28px;
+    vertical-align: middle;
+}
+
+/* An icon added by CSS. Used where JavaScript replaces the text, because
+   setting textContent would delete an <img> inside the element. */
+.ico::before {
+    content: "";
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    margin-right: 0.35em;
+    vertical-align: -0.3em;
+    background: center / contain no-repeat;
+}
+.ico-rush::before   { background-image: url("assets/art/icon-rush.svg"); }
+.ico-skull::before  { background-image: url("assets/art/icon-skull.svg"); }
+.ico-battle::before { background-image: url("assets/art/icon-battle.svg"); }
+.ico-trophy::before { background-image: url("assets/art/icon-trophy.svg"); }
+.ico-banana::before { background-image: url("assets/art/icon-banana.svg"); }
+
+/* Mute button: the picture follows the is-muted class set by sound.js */
+.btn-toggle-mute { font-size: 0; }
+.btn-toggle-mute::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 0 auto;
+    background: url("assets/art/icon-sound-on.svg") center / contain no-repeat;
+}
+.btn-toggle-mute.is-muted::before { background-image: url("assets/art/icon-sound-off.svg"); }
+
+/* ---- Effects (started by js/effects.js) ---- */
+
+/* A flying banana, star or confetti square. It never catches clicks. */
+.fx-piece {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    z-index: 2000;            /* above the result popups */
+    image-rendering: pixelated;
+}
+span.fx-piece { width: 8px; height: 8px; }
+
+.fx-wrong { animation: fxShake 0.45s ease-in-out; }
+@keyframes fxShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); background-color: #f2a6a0; border-color: #f2a6a0; }
+    40%, 80% { transform: translateX(7px);  background-color: #f2a6a0; border-color: #f2a6a0; }
+}
+
+.fx-jump { animation: fxJump 0.8s ease-out; }
+@keyframes fxJump {
+    0%, 100% { transform: translateY(0); }
+    30%      { transform: translateY(-18px); }
+    55%      { transform: translateY(0); }
+    75%      { transform: translateY(-9px); }
+}
+
+/* Popups with the mascot are taller, so on short screens they scroll */
+.modal-card, .queue-card {
+    max-height: 96vh;
+    overflow-y: auto;
+}
+.modal-card > .mascot, .queue-card > .mascot { flex-shrink: 0; }
+
+/* Mascot and logo */
+.mascot      { width: 96px; height: 96px; display: block; margin: 0 auto; }
+.logo-art    { display: block; margin: 0 auto; width: min(100%, 360px); height: auto; }
+.logo-small  { display: block; height: 40px; width: auto; margin: 0; }

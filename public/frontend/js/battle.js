@@ -189,6 +189,8 @@ function launchMatch() {
     var oNameEl = document.getElementById('opponent-name');
     var oRatingEl = document.getElementById('opponent-rating-badge');
     if (oNameEl) oNameEl.textContent = opponentUsername;
+    var oPlateEl = document.getElementById('opponent-username-plate');
+    if (oPlateEl) oPlateEl.textContent = opponentUsername;
     if (oRatingEl) oRatingEl.textContent = opponentRating;
 
     // A bot match keeps this local end time. A live match corrects it from the server.
@@ -449,6 +451,7 @@ function handleBattleSubmit(event) {
 
                 // Audio: quick solve ding on a correct battle answer
                 if (typeof playSound === 'function') { playSound('solve'); }
+                announce('game:correct', input);
 
                 updateRaceBar();
 
@@ -471,6 +474,7 @@ function handleBattleSubmit(event) {
 
                 // Audio: buzz on a wrong answer
                 if (typeof playSound === 'function') { playSound('strike'); }
+                announce('game:wrong', input);
 
                 // Immediately sync strikes
                 if (isMultiplayer) syncMultiplayerRoom();
@@ -608,22 +612,24 @@ function showBattleResult(result, reason) {
 
     if (titleEl) {
         if (result.outcome === 'win') {
-            titleEl.textContent = '🏆 VICTORY!';
+            titleEl.textContent = 'VICTORY!';
             titleEl.className = 'modal-title win';
             // Audio: victory fanfare on a win
             if (typeof playSound === 'function') { playSound('levelup'); }
         } else if (result.outcome === 'loss') {
-            titleEl.textContent = '💀 DEFEAT';
+            titleEl.textContent = 'DEFEAT';
             titleEl.className = 'modal-title loss';
             // Audio: game-over sting on a loss
             if (typeof playSound === 'function') { playSound('gameover'); }
         } else {
-            titleEl.textContent = '🤝 DRAW';
+            titleEl.textContent = 'DRAW';
             titleEl.className = 'modal-title draw';
             // Audio: game-over sting on a draw (no winner)
             if (typeof playSound === 'function') { playSound('gameover'); }
         }
     }
+
+    showResultMascot(result.outcome);
 
     if (ratingBadgeEl) {
         var deltaStr = result.rating_delta >= 0 ? '+' + result.rating_delta : '' + result.rating_delta;
@@ -631,6 +637,22 @@ function showBattleResult(result, reason) {
     }
 
     if (modal) modal.hidden = false;
+
+    // Announced after the popup is visible, so the mascot has a position
+    if (result.outcome === 'win') {
+        announce('game:celebrate', document.getElementById('modal-monkey'));
+    }
+}
+
+/**
+ * Picks the monkey's pose for the result, so the mood is clear at a glance.
+ */
+function showResultMascot(outcome) {
+    var monkey = document.getElementById('modal-monkey');
+    if (!monkey) return;
+
+    var poses = { win: 'win', loss: 'sad', draw: 'idle' };
+    monkey.src = 'assets/art/monkey-' + (poses[outcome] || 'idle') + '.svg';
 }
 
 /**

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Puzzle Rush – Banana Puzzle Arena</title>
     <link rel="stylesheet" href="game.css">
+    <link rel="stylesheet" href="art.css">
 </head>
 <!-- mode-rush hides .classic-only and .battle-only via game.css -->
 <body class="mode-rush">
@@ -13,12 +14,12 @@
     <header class="game-header">
         <div class="header-left">
             <a href="arena.html" class="btn-back" onclick="if(typeof playSound==='function')playSound('click')">⬅ Arena</a>
-            <span class="mode-label rush-only" id="rush-mode-label">⚡ Rush</span>
+            <span class="mode-label rush-only ico ico-rush" id="rush-mode-label">Rush</span>
         </div>
         <div class="header-right">
             <span class="highscore-chip rush-only">Best: <span id="header-high-score">0</span></span>
             <span class="timer-badge rush-only" id="rush-timer">05:00</span>
-            <button class="btn-mute btn-toggle-mute" title="Toggle sound">🔊</button>
+            <button class="btn-mute btn-toggle-mute" title="Toggle sound" aria-label="Toggle sound"></button>
         </div>
     </header>
 
@@ -77,12 +78,13 @@
     <!-- ── RUSH SUMMARY MODAL ─────────────────────────────────── -->
     <div id="rush-summary-modal" class="modal-overlay" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
-            <div class="modal-title" style="font-size:1.5rem;">⚡ Rush Complete!</div>
+            <img class="mascot" id="summary-monkey" src="assets/art/monkey-happy.svg" alt="">
+            <div class="modal-title ico ico-rush" style="font-size:1.5rem;">Rush Complete!</div>
             <div class="modal-score">
                 Puzzles Solved<br>
                 <strong id="summary-score-val">0</strong>
             </div>
-            <div id="summary-high-badge" style="color:var(--green);font-weight:800;" hidden>🏆 New High Score!</div>
+            <div id="summary-high-badge" style="color:var(--green);font-weight:800;" hidden><img class="px" src="assets/art/icon-trophy.svg" alt=""> New High Score!</div>
             <div style="display:flex;gap:0.75rem;justify-content:center;">
                 <button id="btn-play-again" class="btn-modal-action">Play Again</button>
                 <a href="arena.html" class="btn-modal-action secondary">Back to Arena</a>
@@ -92,7 +94,7 @@
 
     <!-- ── ENCOURAGEMENT TOAST ────────────────────────────────── -->
     <div id="encouragement-toast" class="toast-banner" hidden>
-        <span class="toast-label" id="toast-label">💬 Keep it up!</span>
+        <span class="toast-label" id="toast-label">Keep it up!</span>
         <span id="toast-message">You are doing great!</span>
         <span class="toast-fact" id="toast-fact" hidden></span>
     </div>
@@ -102,6 +104,7 @@
     <script src="js/toast.js"></script>
     <script src="js/api.js"></script>
     <script src="js/keypad.js"></script>
+    <script src="js/effects.js"></script>
     <script src="js/dev-reload.js"></script>
     <script src="js/rush.js"></script>
 </body>

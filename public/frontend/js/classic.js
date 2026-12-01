@@ -30,7 +30,7 @@ function renderSteppingStones(activeNode) {
             nodeEl.innerHTML = 'Node #' + i + ' ✔';
         } else if (i === activeNode) {
             nodeEl.classList.add('active');
-            nodeEl.innerHTML = '♟️ Node #' + i;
+            nodeEl.innerHTML = 'Node #' + i;
         } else {
             nodeEl.textContent = 'Node #' + i;
         }
@@ -156,15 +156,16 @@ function setupLadderEvents() {
                     input.select();
 
                     if (typeof playSound === 'function') { playSound('strike'); }
+                    announce('game:wrong', input);
 
                     // Toast: encouragement even on wrong so the player doesn't feel bad
                     if (typeof fetchAndShowToast === 'function') {
-                        fetchAndShowToast(Number(guessText), '💪 Keep trying!');
+                        fetchAndShowToast(Number(guessText), 'Keep trying!');
                     }
 
                 } else {
                     // Correct answer — celebrate with points + jingle + toast
-                    statusMsg.textContent = '🎉 +' + result.points_earned + ' pts!';
+                    statusMsg.textContent = '+' + result.points_earned + ' pts!';
                     statusMsg.className   = 'status-line correct';
 
                     totalLadderPoints = result.total_ladder_points;
@@ -178,6 +179,9 @@ function setupLadderEvents() {
                     renderSteppingStones(currentLadderNode);
 
                     if (typeof playSound === 'function') { playSound('levelup'); }
+
+                    announce('game:correct', input);
+                    announce('game:levelup', nodeIndEl);
 
                     // Toast: affirmation + number fact for the digit they just solved
                     if (typeof fetchAndShowToast === 'function') {

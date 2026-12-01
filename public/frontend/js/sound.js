@@ -78,15 +78,67 @@ function bufferSound(category, url) {
 }
 
 /**
- * Plays the buffered audio for the given category.
+ * Backup tones, made by the browser itself with the Web Audio API.
+ * Each entry is a list of notes: [pitch in Hz, start time in s, length in s].
+ * 'wave' sets the character: square and sawtooth sound harsher than sine.
+ */
+var TONES = {
+    click:    { wave: 'square',   notes: [[600, 0, 0.04]] },
+    solve:    { wave: 'sine',     notes: [[660, 0, 0.09], [990, 0.09, 0.16]] },
+    strike:   { wave: 'sawtooth', notes: [[180, 0, 0.12], [130, 0.12, 0.2]] },
+    levelup:  { wave: 'triangle', notes: [[523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.24]] },
+    gameover: { wave: 'triangle', notes: [[392, 0, 0.16], [311, 0.16, 0.16], [233, 0.32, 0.36]] }
+};
+
+var toneContext = null; // one shared AudioContext, created on first use
+
+/**
+ * Plays a backup tone. Why: it needs no download, API key or internet, so the
+ * game still has sound when the Freesound files cannot be loaded.
+ * Each note fades out, which avoids a clicking noise when it stops.
+ */
+function playTone(category) {
+    var tone = TONES[category];
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!tone || !AudioContextClass) return;
+
+    if (!toneContext) toneContext = new AudioContextClass();
+    // Browsers keep audio paused until the player has clicked or pressed a key
+    if (toneContext.state === 'suspended') toneContext.resume();
+
+    tone.notes.forEach(function (note) {
+        var start = toneContext.currentTime + note[1];
+        var end = start + note[2];
+        var oscillator = toneContext.createOscillator();
+        var volume = toneContext.createGain();
+
+        oscillator.type = tone.wave;
+        oscillator.frequency.value = note[0];
+        volume.gain.setValueAtTime(0.12, start);
+        volume.gain.exponentialRampToValueAtTime(0.001, end);
+
+        oscillator.connect(volume);
+        volume.connect(toneContext.destination);
+        oscillator.start(start);
+        oscillator.stop(end);
+    });
+}
+
+/**
+ * Plays the sound for the given category: the downloaded file if it is ready,
+ * otherwise the backup tone. Does nothing if muted.
  * Rotates between the two clones so rapid calls never block each other.
- * Does nothing if muted or if the pool is not yet ready.
  */
 var poolIndex = {}; // tracks which clone to use next per category
 
 function playSound(category) {
     if (isMuted) return;
-    if (!audioPool[category] || audioPool[category].length === 0) return;
+
+    // readyState below 2 means the file has no playable audio yet, or failed
+    if (!audioPool[category] || audioPool[category].length === 0 || audioPool[category][0].readyState < 2) {
+        playTone(category);
+        return;
+    }
 
     // Pick the next clone in round-robin fashion
     if (poolIndex[category] === undefined) poolIndex[category] = 0;
@@ -137,11 +189,12 @@ function toggleMute() {
 }
 
 /**
- * Syncs all .btn-mute-icon elements on the page with the current mute state.
+ * Marks every mute button with the current state. art.css picks the picture.
  */
 function updateMuteButtons() {
-    document.querySelectorAll('.btn-mute-icon').forEach(function (el) {
-        el.textContent = isMuted ? '🔇' : '🔊';
+    document.querySelectorAll('.btn-toggle-mute').forEach(function (el) {
+        el.classList.toggle('is-muted', isMuted);
+        el.setAttribute('aria-pressed', String(isMuted));
     });
 }
 

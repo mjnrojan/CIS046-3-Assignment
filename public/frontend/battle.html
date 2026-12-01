@@ -8,6 +8,7 @@
     <style>
         /* Battle-specific digit keypad */
     </style>
+    <link rel="stylesheet" href="art.css">
 </head>
 <!-- mode-battle hides .classic-only and .rush-only via game.css -->
 <body class="mode-battle">
@@ -16,11 +17,11 @@
     <header class="game-header">
         <div class="header-left">
             <a href="arena.html" class="btn-back" onclick="if(typeof playSound==='function')playSound('click')">⬅ Arena</a>
-            <span class="mode-label">⚔️ Puzzle Battle</span>
+            <span class="mode-label ico ico-battle">Puzzle Battle</span>
         </div>
         <div class="header-right">
             <span class="timer-badge" id="battle-timer">03:00</span>
-            <button class="btn-mute btn-toggle-mute" title="Toggle sound">🔊</button>
+            <button class="btn-mute btn-toggle-mute" title="Toggle sound" aria-label="Toggle sound"></button>
         </div>
     </header>
 
@@ -109,7 +110,7 @@
     <!-- ── MATCHMAKING QUEUE OVERLAY ─────────────────────────── -->
     <div id="matchmaking-modal" class="queue-overlay">
         <div class="queue-card">
-            <div class="queue-spinner">🍌</div>
+            <img class="mascot" src="assets/art/monkey-idle.svg" alt="">
             <div class="queue-title" id="queue-title">Finding Opponent…</div>
             <p class="queue-status" id="queue-subtitle">
                 Searching for players near your Elo (±200 range).
@@ -128,7 +129,8 @@
     <!-- ── MATCH SUMMARY MODAL ────────────────────────────────── -->
     <div id="battle-modal" class="modal-overlay" hidden>
         <div class="modal-card">
-            <div class="modal-title win" id="modal-title">🏆 VICTORY!</div>
+            <img class="mascot" id="modal-monkey" src="assets/art/monkey-idle.svg" alt="">
+            <div class="modal-title win" id="modal-title">VICTORY!</div>
             <p class="modal-rating" id="modal-subtitle">Match concluded.</p>
             <div class="modal-score">
                 <strong id="modal-player-score" style="color:var(--green)">0</strong>
@@ -143,18 +145,11 @@
         </div>
     </div>
 
-    <!-- ── ENCOURAGEMENT TOAST ────────────────────────────────── -->
-    <div id="encouragement-toast" class="toast-banner" hidden>
-        <span class="toast-label" id="toast-label">💬 Keep it up!</span>
-        <span id="toast-message">You are doing great!</span>
-        <span class="toast-fact" id="toast-fact" hidden></span>
-    </div>
-
     <!-- ── SCRIPTS ────────────────────────────────────────────── -->
     <script src="js/sound.js"></script>
-    <script src="js/toast.js"></script>
     <script src="js/api.js"></script>
     <script src="js/keypad.js"></script>
+    <script src="js/effects.js"></script>
     <script src="js/battle.js"></script>
     <script src="js/dev-reload.js"></script>
 </body>

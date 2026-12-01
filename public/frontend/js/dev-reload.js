@@ -13,6 +13,13 @@
         return;
     }
 
+    // Off unless the page address contains ?dev=1. Polling every 1.2s keeps the
+    // one-request-at-a-time local server busy and fills the console with errors
+    // when it is stopped, so a player or a demo should not run it.
+    if (new URLSearchParams(window.location.search).get('dev') !== '1') {
+        return;
+    }
+
     var initialTimestamp = null;
     var pollIntervalMs = 1200;
 

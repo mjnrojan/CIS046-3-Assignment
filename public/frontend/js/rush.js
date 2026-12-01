@@ -33,7 +33,10 @@ function configureRushMode() {
     if (modeParam === 'survival') {
         isSurvivalMode = true;
         currentModeKey = 'survival';
-        if (modeLabel) modeLabel.textContent = '💀 Survival Mode';
+        if (modeLabel) {
+            modeLabel.textContent = 'Survival Mode';
+            modeLabel.classList.replace('ico-rush', 'ico-skull');
+        }
         if (timerEl) timerEl.textContent = 'SURVIVAL';
 
         // In survival only 1 strike is allowed — hide extra indicators
@@ -52,7 +55,7 @@ function configureRushMode() {
         currentModeKey = durationSeconds === 60 ? '1m' : (durationSeconds === 600 ? '10m' : '5m');
 
         if (modeLabel) {
-            modeLabel.textContent = '⚡ ' + (durationSeconds / 60) + '-Minute Rush';
+            modeLabel.textContent = (durationSeconds / 60) + '-Minute Rush';
         }
         updateTimerDisplay();
     }
@@ -129,7 +132,7 @@ function loadNextRushPuzzle() {
     var img = document.getElementById('rush-puzzle-img');
 
     if (solvedCount === 0 && typeof showLoadingTip === 'function') {
-        showLoadingTip('⚡ Rush Tip');
+        showLoadingTip('Rush Tip');
     }
 
     // No answering until the new picture is on screen
@@ -186,8 +189,15 @@ function endRushGame(reason) {
             if (scoreVal) scoreVal.textContent = solvedCount;
             if (highBadge && result.is_new_high_score) {
                 highBadge.hidden = false;
+                // A new best earns the cheering pose
+                document.getElementById('summary-monkey').src = 'assets/art/monkey-win.svg';
             }
             if (modal) modal.hidden = false;
+
+            // Announced after the popup is visible, so the mascot has a position
+            if (result.is_new_high_score) {
+                announce('game:celebrate', document.getElementById('summary-monkey'));
+            }
         })
         .catch(function (err) {
             console.error('Error saving rush score:', err);
@@ -237,6 +247,7 @@ function setupRushEvents() {
 
                     // Audio: quick positive ding on a correct solve
                     if (typeof playSound === 'function') { playSound('solve'); }
+                    announce('game:correct', input);
 
                     // Toast: show affirmation + math fact for solved digit
                     if (typeof fetchAndShowToast === 'function') {
@@ -255,10 +266,11 @@ function setupRushEvents() {
 
                     // Audio: buzz on a wrong answer
                     if (typeof playSound === 'function') { playSound('strike'); }
+                    announce('game:wrong', input);
 
                     // Toast: show encouragement toast on strike
                     if (typeof fetchAndShowToast === 'function') {
-                        fetchAndShowToast(Number(guessText), '⚡ Strike ' + strikeCount + ' / 3');
+                        fetchAndShowToast(Number(guessText), 'Strike ' + strikeCount + ' / 3');
                     }
 
                     var strikeBox = document.getElementById('strike-' + strikeCount);
