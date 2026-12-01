@@ -1,223 +1,219 @@
 # Banana Puzzle Arena 🍌
+
 **CIS046-3 Software for Enterprise — Academic Coursework Submission**
 
-A full-stack, enterprise-grade arithmetic puzzle arena inspired by Chess.com. Built with plain, defensible PHP and vanilla JavaScript (no external frameworks or black-box libraries), designed specifically for clear examination defense across the four core module themes.
+A small arithmetic puzzle game with three modes, built with plain PHP, plain JavaScript and MySQL, without frameworks. The puzzles come from the Banana API. The code is kept small so that it can be explained under the four module themes.
 
 ---
 
 ## Table of Contents
-1. [Key Features](#key-features)
-2. [Quick Setup & Local Execution](#quick-setup--local-execution)
-3. [Pre-Seeded Demonstration Accounts](#pre-seeded-demonstration-accounts)
-4. [Coursework Themes & Technical Defense](#coursework-themes--technical-defense)
-   - [Theme 1: Virtual Identity](#theme-1-virtual-identity)
-   - [Theme 2: Interoperability](#theme-2-interoperability)
-   - [Theme 3: Event Handling](#theme-3-event-handling)
-   - [Theme 4: Version Control](#theme-4-version-control)
-5. [Automated Test Harness](#automated-test-harness)
-6. [Project Structure](#project-structure)
+
+1. [Features](#features)
+2. [Setup and Running](#setup-and-running)
+3. [Demonstration Accounts](#demonstration-accounts)
+4. [Coursework Themes](#coursework-themes)
+5. [Automated Tests](#automated-tests)
+6. [Known Limitations](#known-limitations)
+7. [Project Structure](#project-structure)
 
 ---
 
-## Key Features
+## Features
 
-- 🪜 **Classic Ladder Mode (`classic.html`)**: An adventure trail of math riddles. Players earn up to 50 points on their first attempt; wrong guesses chip away 15 points per attempt down to a guaranteed 10-point floor.
-- ⚡ **Puzzle Rush & Survival (`rush.html`)**: Fast-paced speed sprints (1m, 3m, 5m) and sudden-death Survival mode against a 3-strike failure limit.
-- ⚔️ **1v1 Puzzle Battle Duel (`battle.html`)**: Real-time multiplayer matchmaking with a 60-second window pairing players within $\pm$200 Elo points. Features live bidirectional room polling (every 1.5s), a synchronized split-HUD race bar, countdown clock, and an automated Challenger Bot sparring fallback.
-- 🏆 **Multi-Leaderboards (`leaderboard.html`)**: Filterable rankings across Puzzle Rush High Scores, 1v1 Battle Elo Ratings, and Classic Ladder Points, featuring top-three podium medals and personal rank calculations.
-- 🧪 **Comprehensive CLI Test Runner (`tests/run_tests.php`)**: Automated test suite containing 33 unit and thematic integration tests validating all four themes.
+- **Classic Ladder (`classic.html`):** A solve is worth 50 points on the first try. Each wrong guess lowers the reward for that puzzle by 15, to a minimum of 10. The player retries the same puzzle until it is solved.
+- **Puzzle Rush (`rush.html`):** Runs of 1, 5 or 10 minutes that end after 3 strikes, plus a Survival mode that ends on the first strike.
+- **Puzzle Battle (`battle.html`):** A live 3-minute match between two players. A player with 3 strikes is locked out while the opponent keeps playing. The match ends when time runs out or both players are out. The higher score wins; on equal scores, fewer strikes wins.
+- **Bot practice:** The search screen has a **Challenge Bot** button. The bot runs in the browser. Bot matches do not change ratings.
+- **Answering:** In every mode, a digit button only selects a number. **Submit** or Enter sends it. Answering is locked until the puzzle picture has loaded.
+- **Arena:** A pixel-art island map shows the ladder level. The three-banana button opens the game modes, and the player's name opens their profile with battle record, win streaks and ratings.
+- **Leaderboards (`leaderboard.html`):** The top 20 for Rush solves, battle rating and ladder points, with the player's own rank.
 
 ---
 
-## Quick Setup & Local Execution
+## Setup and Running
 
-### 1. Prerequisites
-- **PHP** 8.1 or higher (with PDO MySQL extension enabled)
-- **MySQL / MariaDB** server (e.g., via XAMPP, Laragon, or standalone service)
+### 1. Requirements
 
-### 2. Database Configuration
-1. Create a MySQL database named `puzzle_arena` (or configure your credentials in `.env`):
+- PHP 8.1 or newer with the `pdo_mysql` and `openssl` extensions
+- A MySQL or MariaDB server (for example from XAMPP or Laragon)
+
+Python is only needed to redraw the pixel art with `tools/make_art.py`.
+
+### 2. Database
+
+1. Create the database. `banana_game` is the name used in `.env.example`:
+
    ```sql
-   CREATE DATABASE puzzle_arena CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE banana_game CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
-2. Run the database migration script to generate the schema and seed the demonstration accounts:
+
+2. Copy `.env.example` to `.env` and enter your database details. A Freesound API key is optional.
+
+3. Create the tables and demonstration accounts:
+
    ```bash
    php sql/migrate.php
    ```
 
-### 3. Start Frontend + Backend (one command)
-Double-click `start.bat`, or run it from a terminal in the project root:
+   > **Warning:** this drops the existing tables first, so all players and scores in that database are deleted.
+
+### 3. Start the game
+
+Double-click `start.bat`, or run it from the project folder:
+
 ```bat
 start.bat              :: port 8000
 start.bat 9000         :: another port
-start.bat --reset      :: wipe + recreate tables and demo accounts first (asks to confirm)
+start.bat --reset      :: delete all game data, recreate it, then start (asks to confirm)
 ```
-It runs `tools/preflight.php` (PHP version, extensions, `.env`, MySQL, tables, Freesound key),
-then starts PHP's built-in server and opens the browser. One server serves both the
-frontend (`/frontend/`) and the JSON API (`/api/`) from the same origin, so no CORS setup is needed.
-Only `public/` is the web root: `.env`, `app/`, `sql/`, `tests/` and `.git/` cannot be requested from a browser.
 
-Manual equivalent:
+The launcher runs `tools/preflight.php` to check the setup, starts PHP's built-in server and opens the browser. One server provides both the pages (`/frontend/`) and the JSON API (`/api/`), so no CORS setup is needed. Only `public/` is the web root: `.env`, `app/`, `sql/`, `tests/` and `.git/` cannot be requested from a browser.
+
+To start it by hand:
+
 ```bash
 php tools/preflight.php
 php -S localhost:8000 -t public
 ```
 
-### 4. Access the Application
-The launcher opens this automatically:
-```
-http://localhost:8000/frontend/index.html
-```
+Then open `http://localhost:8000/frontend/index.html`.
+
+For development, add `?dev=1` to a page address to make that page reload when frontend files change. It is off by default.
 
 ---
 
-## Pre-Seeded Demonstration Accounts
+## Demonstration Accounts
 
-For the assignment evaluation, two accounts are pre-seeded in the database to allow immediate testing of real-time 1v1 multiplayer matchmaking across two separate browser sessions:
+The migration creates two accounts for trying a live match.
 
-| Account | Username | Password | Starting Elo | Purpose |
-|---|---|---|---|---|
-| **Player A** | `pilot_player` | `password123` | 500 Elo | Primary player browser |
-| **Player B** | `rival_player` | `password123` | 515 Elo | Rival player in separate window/incognito |
+| Username | Password | Rating after a fresh setup |
+|---|---|---|
+| `pilot_player` | `password123` | 500 |
+| `rival_player` | `password123` | 515 |
 
-### How to Demonstrate 1v1 Multiplayer Matchmaking:
-1. Open Browser 1 (e.g., Chrome) and log in as `pilot_player`.
-2. Navigate to **1v1 Puzzle Battle** and click the green queue button. The search modal will appear: *"Looking for players near ~500 Elo (±200 rating range)"*.
-3. Open Browser 2 (e.g., Chrome Incognito or Firefox) and log in as `rival_player`.
-4. Navigate to **1v1 Puzzle Battle** and join the queue.
-5. Within 1.5 seconds, the matchmaking engine pairs both players into an active duel room:
-   - Each browser shows the opponent's username and rating in the Split-HUD.
-   - Submitting guesses instantly updates the central Race Bar and strikes indicators across both browsers.
+Ratings change as live matches are played. These are demonstration passwords only.
+
+### Two-player demonstration
+
+1. Log in as `pilot_player` in one browser.
+2. Log in as `rival_player` in a second browser, a different browser profile or an Incognito window. Two normal tabs of one profile share a session cookie, so they cannot be two players.
+3. In each, open the three-banana menu and choose **Battle**. The search starts straight away and pairs players whose ratings are within 200 of each other.
+4. Each screen shows the opponent's name, score and strikes. Both receive the same result from the server.
+
+Both windows connect to the same server and port. With `start.bat` the server only listens on `localhost`, so this shows two players on one computer.
 
 ---
 
-## Coursework Themes & Technical Defense
+## Coursework Themes
+
+Each theme lists what the code does, one alternative and the trade-off.
 
 ### Theme 1: Virtual Identity
-- **Implementation:**
-  - Secure credential registration (`api/register.php`) and authentication (`api/login.php`) using PHP's native `password_hash()` with the `PASSWORD_BCRYPT` algorithm ($2y$ prefix, cost factor 12).
-  - Immunity against Session Fixation attacks: calls `session_regenerate_id(true)` immediately upon successful credential validation to invalidate old session tokens.
-  - Relational identity persistence: the `users` table securely holds the player's hashed password, `ladder_node`, `battle_rating` (default 500 Elo), and high scores.
-- **Alternative Design:** Storing MD5 or SHA-256 hashes.
-- **Defense & Trade-Off:** MD5 and unsalted SHA-256 are vulnerable to modern GPU rainbow-table attacks. Bcrypt incorporates automatic unique salt generation and an intentional computational cost parameter that slows down brute-force attacks.
 
----
+- **Passwords:** stored with `password_hash()` using `PASSWORD_DEFAULT` (currently bcrypt) and checked with `password_verify()`. A wrong username and a wrong password give the same message (`app/Services/AuthService.php`).
+- **Sessions:** after login, `session_regenerate_id(true)` issues a new session ID, which protects against session fixation. The cookie is `HttpOnly` and `SameSite=Lax`, and `Secure` when HTTPS is used. The app ends a session after 30 minutes of inactivity (`app/Middleware/SessionMiddleware.php`). PHP's own session clean-up setting may remove an idle session sooner.
+- **Authentication and authorisation:** protected endpoints require a login. A battle room also checks that the logged-in user is one of its two players.
+- **Trusting the server:** a saved Rush score is capped at the number of correct answers the server has counted. A live battle result is decided from the saved room, inside a database transaction, so it is recorded once.
+- **Database access:** queries that use player input are prepared statements through PDO.
+
+**Alternative:** token-based login such as JWT, or "Sign in with Google" using OpenID Connect.
+**Trade-off:** server sessions are simple and easy to end at logout, but the server has to store them. JWTs avoid that storage and are harder to revoke early. An external provider removes password handling for those users but adds a dependency and more setup.
 
 ### Theme 2: Interoperability
-- **Implementation:**
-  - **Server-Side API Proxy (`api/puzzle.php`):** Communicates with the third-party Banana Riddle API via server-side cURL. Prevents browser CORS restrictions and hides the solution from the client.
-  - **Anti-Cheat Tokenization:** The remote puzzle solution is stored securely in the PHP server session (`$_SESSION['current_solution']`) and stripped from the response returned to the client. The client receives only the puzzle image URL.
-  - **In-Memory Session Cache (`src/puzzle_cache.php`):** Prefetches puzzles into session memory, reducing puzzle load latency to sub-10ms.
-  - **RESTful Elo Matchmaking Engine (`api/battle.php`):** Exchanges structured JSON contracts. Evaluates candidate players in the `matchmaking_queue` within a $|Rating_A - Rating_B| \le 200$ tolerance window, filtering out stale entries using a 10-second heartbeat TTL.
-- **Alternative Design:** Direct client-side fetch from the browser to the third-party riddle API.
-- **Defense & Trade-Off:** Direct browser calls expose the API endpoint and solution payload to client inspection tools (DevTools Network tab), enabling trivial cheating. The server-side proxy acts as a secure boundary and enforcement layer.
 
----
+| Service | Used for | If it fails |
+|---|---|---|
+| [Banana API](https://marcconrad.com/uob/banana/doc.php) | Puzzle pictures and answers | Cached puzzles are used until they run out |
+| Freesound | Sound effects | The browser makes short tones with the Web Audio API |
+| affirmations.dev | Encouragement messages in Classic and Rush | A built-in list of messages is used |
 
-### Theme 3: Event Handling
-- **Implementation:**
-  - **Mistake Decay State Machine (Classic Ladder):** Tracks attempts per node. A `MistakeEvent` chips 15 points off the potential reward ($50 \to 35 \to 20 \to 10$). A `SolveEvent` commits the final score and unlocks the next ladder rung.
-  - **Strikeout Events (Puzzle Rush & Battle):** Wrong answers trigger strike box animations (`p-strike-X`). Three strikes emit a `GameOverEvent`, terminating the run and persisting the score.
-  - **Bidirectional Duel Synchronization (Puzzle Battle):** Periodically dispatches `room_sync` REST events (every 1.5s) to coordinate opponent scores, strikes, and dynamic race-bar percentages across both clients.
-  - **Native DOM Event Dispatchers:** Uses standard `addEventListener` hooks for the 0–9 digit keypad and form submissions without external UI libraries.
-- **Alternative Design:** Persistent WebSocket event stream (e.g., Ratchet or Node.js).
-- **Defense & Trade-Off:** WebSockets require persistent background daemon processes that can be fragile to deploy and manage in shared PHP/Apache hosting environments. Standard REST polling with lightweight JSON payloads achieves the exact same real-time gameplay while remaining 100% portable and defensible.
+- **Server-side proxy:** PHP calls the Banana API with `file_get_contents`. The answer stays in the PHP session (`$_SESSION['solution']`), and the browser receives only the picture address.
+- **Puzzle cache:** puzzle links and answers are cached in the player's PHP session. After a puzzle loads, the games ask `warmup.php` to top the cache up. It fetches 2 puzzles only when fewer than 3 are cached, so the cache stays small. Pictures are not cached by the server, and the game still needs the PHP server and an internet connection.
+- **Failed sound lookups:** after one fails, the server waits 10 minutes before asking Freesound again in that session.
+- **JSON API:** the pages talk to PHP through JSON endpoints in `public/api/`.
 
----
+**Alternative:** the browser calls the Banana API directly.
+**Trade-off:** that is less code, but the answer would be visible in the browser's developer tools.
+
+### Theme 3: Event-Driven Programming
+
+- **User events:** clicks, key presses and form submissions are handled with `addEventListener`.
+- **Network and timer events:** puzzle pictures use `onload` and `onerror`. Battle countdowns use a timer with the server's time left.
+- **Custom events:** the games announce `game:correct`, `game:wrong`, `game:levelup` and `game:celebrate`, and `js/effects.js` listens and plays the effect. `arena.js` announces `profile:loaded`, and `js/map.js` listens and draws the map. The code that announces an event does not need to know who is listening.
+- **Polling:** during a live battle each browser sends `room_sync` every 1.5 seconds. When the server reports that the room is finished, that screen ends too.
+
+**Alternative:** WebSockets, where the server pushes changes to the browsers.
+**Trade-off:** updates would arrive immediately, but a long-running socket server and more code would be needed. Polling works with ordinary PHP requests and is slightly delayed.
 
 ### Theme 4: Version Control
-- **Implementation:**
-  - Structured Git feature-branch workflow where every major capability was developed on an isolated branch before merging:
-    - `feature/banana-puzzle-arena`
-    - `feature/classic-ladder`
-    - `feature/puzzle-rush`
-    - `feature/puzzle-battle`
-    - `feature/leaderboards`
-  - Automated test harness (`tests/run_tests.php`) validating each theme contract systematically.
-- **Alternative Design:** Direct commits onto the `main` branch.
-- **Defense & Trade-Off:** Committing directly to `main` increases the risk of regression and breaks traceable code review evidence. The feature-branch model provides clear audit trails, isolated testing, and reproducible milestones.
+
+- **Branches and pull requests:** work was done on `feature/`, `fix/` and `refactor/` branches and merged into `main`. The Git history includes merge commits for pull requests, for example #8 to #15.
+- **Stacked branches:** some branches were built on top of each other. The performance and keypad commits reached `main` through the later UI pull request.
+- **Tags:** releases are marked from `v1.0.0` to `v8.0.0`. Run `git tag -n` to list them with their messages.
+
+**Alternative:** committing straight to `main`.
+**Trade-off:** it is quicker for one person, but unfinished work reaches `main` and there is no pull request where a change can be reviewed. Branches take more steps, and stacked branches have to be merged in order.
 
 ---
 
-## Automated Test Harness
+## Automated Tests
 
-The project includes an automated test runner verifying all 33 architectural assertions across the four themes.
+`tests/run_tests.php` runs 33 checks grouped under three of the themes. It needs the database to be set up, and it calls the real Banana API, so it also needs an internet connection.
 
-### Run All 33 Tests:
 ```bash
-php tests/run_tests.php
-```
-
-### Run Tests by Individual Academic Theme:
-```bash
-# Theme 1: Virtual Identity (Bcrypt, Sessions, Database Persistence)
+php tests/run_tests.php                      # all checks
 php tests/run_tests.php --theme=identity
-
-# Theme 2: Interoperability (API Proxy, Session Cache, Elo Matchmaking)
 php tests/run_tests.php --theme=interop
-
-# Theme 3: Event Handling (Chip Scoring, Strikeouts, Duel Synchronization)
 php tests/run_tests.php --theme=events
 ```
+
+Passing does not mean every feature is tested. Some checks only use values created inside the test, not the application's own code. The browser code is not covered, and there are no version control tests.
+
+---
+
+## Known Limitations
+
+- **Live battle scores can be faked.** Each browser still reports its own score and strikes through `room_sync`. Bot results also come from the browser, which is why bot matches are unrated.
+- **Rush count:** correct answers from other modes also count towards the Rush score limit.
+- **Rating:** the screens call it "Elo", but it is a fixed step (win +25, loss −15, minimum 100), not the Elo formula.
+- **Leaving a battle** is not detected. Matching two players at exactly the same moment is not fully protected on a server that handles requests at the same time.
+- **Local server:** PHP's built-in server handles requests one at a time in this setup, so a slow external request can delay another player.
+- **Security:** there is no login attempt limit, CSRF token or multi-factor login, and the minimum password length is 6. The sound endpoints do not require a login.
+- **Certificates:** checking of external HTTPS certificates is turned off for local development. It must be turned on in any real deployment.
+- **Sounds:** Freesound lookups failed during development, so the game may play only the browser's backup tones.
 
 ---
 
 ## Project Structure
 
 ```
-├── public/                   # WEB ROOT: the only folder a browser can reach
-│   ├── api/                # Thin entry points: run middleware, call one controller
-│   │   ├── answer.php  battle.php  dev_watch.php  encouragement.php  ladder.php
-│   │   ├── leaderboard.php  login.php  logout.php  me.php  puzzle.php  register.php
-│   │   └── rush.php  sounds.php  sounds_preload.php  warmup.php
+├── public/                     # Web root: the only folder a browser can reach
+│   ├── api/                    # Small entry files: checks first, then one controller
 │   └── frontend/
-│       ├── arena.html          # Main Arena navigation hub
-│       ├── battle.html         # 1v1 real-time Puzzle Battle duel arena
-│       ├── classic.html        # Classic Ladder adventure mode
-│       ├── index.html          # Coursework demonstration & feature showcase
-│       ├── leaderboard.html    # Ranked podium leaderboards
-│       ├── login.html          # User login and registration form
-│       ├── rush.html           # Puzzle Rush and Survival modes
-│       ├── style.css           # Global dark arena styles
+│       ├── index.html  login.html  arena.html  leaderboard.html
+│       ├── classic.html  rush.html  battle.html
+│       ├── style.css  game.css  art.css
+│       ├── assets/art/         # SVG pixel art made by tools/make_art.py
 │       └── js/
-│           ├── api.js          # Shared fetch client and puzzle cache consumer
-│           ├── battle.js       # Battle duel controller & room sync loop
-│           ├── classic.js      # Classic ladder state machine
-│           ├── leaderboard.js  # Leaderboard tabs and rank renderer
-│           └── rush.js         # Puzzle rush sprint timer and strikes handler
+│           ├── api.js  keypad.js                  # puzzle requests, answer buttons
+│           ├── classic.js  rush.js  battle.js     # one file per game mode
+│           ├── arena.js  map.js  menu.js  stats.js  # home screen and profile
+│           ├── sound.js  effects.js  toast.js     # sounds, effects, messages
+│           └── auth.js  leaderboard.js  dev-reload.js
 ├── app/
-│   ├── bootstrap.php       # Loads every class below in dependency order
-│   ├── Core/
-│   │   ├── Env.php         # Single .env reader (was duplicated in 3 files)
-│   │   ├── Database.php    # PDO connection singleton
-│   │   ├── Request.php     # HTTP method + JSON body helpers
-│   │   └── Response.php    # JSON response helpers
-│   ├── Middleware/
-│   │   ├── SessionMiddleware.php  # Secure cookie flags + 30 min inactivity timeout
-│   │   ├── AuthMiddleware.php     # requireLogin() -> 401
-│   │   └── MethodMiddleware.php   # allow('POST') -> 405 + Allow header
-│   ├── Services/           # Business rules, SQL and third-party API calls
-│   │   ├── AuthService.php  ProfileService.php  LadderService.php  RushService.php
-│   │   ├── MatchmakingService.php  BattleService.php  LeaderboardService.php
-│   │   ├── PuzzleCacheService.php (Banana API)  FreesoundService.php
-│   │   └── EncouragementService.php (affirmations.dev)  DevWatchService.php
-│   └── Controllers/        # Read request, validate, call services, send JSON
-│       ├── AuthController.php  PuzzleController.php  LadderController.php
-│       ├── RushController.php  BattleController.php  LeaderboardController.php
-│       └── MediaController.php
-├── tools/
-│   └── preflight.php       # Environment checks used by start.bat
-├── start.bat               # One-click launcher (frontend + backend)
-├── sql/
-│   ├── migrate.php         # Migration runner and test account seeder
-│   └── schema.sql          # Relational database table definitions
-├── tests/
-│   └── run_tests.php       # 33-test automated thematic test runner
-├── AGENTS.md               # Student workflow and constraint guidelines
-├── README.md               # Project documentation & examination defense guide
-└── .env.example            # Environment database credential template
+│   ├── bootstrap.php           # Loads the classes below
+│   ├── Core/                   # Settings, database, request and response helpers
+│   ├── Middleware/             # Session, login and HTTP method checks
+│   ├── Controllers/            # Read the request, call services, send JSON
+│   └── Services/               # Game rules, database queries and outside APIs
+├── sql/                        # schema.sql and migrate.php
+├── tests/run_tests.php
+├── tools/                      # preflight.php (setup checks), make_art.py (art)
+├── start.bat                   # Launcher
+├── .env.example                # Settings template (the real .env is not committed)
+└── AGENTS.md                   # Working rules for the project
 ```
 
 ---
 
-*Authored for the CIS046-3 Software for Enterprise module assessment.*
+*Created for the CIS046-3 Software for Enterprise module assessment.*
