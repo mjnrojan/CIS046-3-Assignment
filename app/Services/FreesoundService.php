@@ -1,18 +1,16 @@
 <?php
 
 /**
- * Looks up short game sound effects on the Freesound REST API.
+ * Looks up short game sounds on the Freesound API.
  *
- * Interoperability: the browser never calls Freesound directly. Our server
- * adds the secret API key (from .env) and returns only the public MP3 preview
- * URL. This hides the key and avoids CORS problems.
- * The key is sent as a "token" query parameter (Freesound token auth, not OAuth).
+ * The browser never calls Freesound. The server adds the API key from .env
+ * and returns only the public MP3 preview URL.
  */
 class FreesoundService
 {
     private const SEARCH_URL = 'https://freesound.org/apiv2/search/text/?';
 
-    /** Game event => Freesound search query and maximum length in seconds. */
+    /** Game event => search query and maximum length in seconds. */
     public const SOUND_MAP = [
         'click'    => ['query' => '8bit button click',               'max_duration' => 1],
         'solve'    => ['query' => 'success ding correct',            'max_duration' => 3],
@@ -22,23 +20,19 @@ class FreesoundService
         'bgm'      => ['query' => 'chiptune puzzle background loop', 'max_duration' => 60],
     ];
 
-    /** How long to wait after a failed lookup before asking Freesound again. */
+    /** Seconds to wait after a failed lookup before trying again. */
     public const RETRY_AFTER_SECONDS = 600;
 
-    /** Categories sent by the batch preload (background music is loaded on demand). */
+    /** Categories loaded by the batch preload. Background music loads on demand. */
     public const PRELOAD_CATEGORIES = ['click', 'solve', 'strike', 'levelup', 'gameover'];
 
-    /**
-     * Returns the Freesound API key from .env ('' if not configured).
-     */
+    /** Returns the API key from .env ('' if missing). */
     public static function apiKey(): string
     {
         return Env::get('FREESOUND_API_KEY');
     }
 
-    /**
-     * Returns the cached preview URL for a category, or null if not cached yet.
-     */
+    /** Returns the cached preview URL for a category, or null. */
     public static function cached(string $category): ?string
     {
         $key = 'freesound_' . $category;
@@ -47,8 +41,8 @@ class FreesoundService
     }
 
     /**
-     * Returns a preview URL for a category: from the session cache if possible,
-     * otherwise from the Freesound API (and then caches it). Null on failure.
+     * Returns a preview URL from the session cache or the Freesound API.
+     * Returns null on failure.
      */
     public static function previewFor(string $category): ?string
     {
@@ -57,7 +51,7 @@ class FreesoundService
             return $cached;
         }
 
-        // A failed lookup is slow, so do not repeat it on every page load.
+        // A failed lookup is slow, so it is not repeated on every page load.
         if (self::failedRecently()) {
             return null;
         }
@@ -75,10 +69,8 @@ class FreesoundService
     }
 
     /**
-     * True if a lookup failed in the last RETRY_AFTER_SECONDS in this session.
-     * Why one flag for all sounds: when Freesound fails it usually fails for every
-     * sound, so trying the other four would only add more waiting.
-     * Trade-off: a single missing sound also pauses the others for a while.
+     * True if a lookup failed within the last RETRY_AFTER_SECONDS.
+     * One flag covers all sounds, because Freesound usually fails for all of them.
      */
     public static function failedRecently(): bool
     {
@@ -87,8 +79,8 @@ class FreesoundService
     }
 
     /**
-     * Calls the Freesound text search and returns the first low-quality MP3 preview URL.
-     * verify_peer is off for local development only; it must be true in production.
+     * Searches Freesound and returns the first low-quality MP3 preview URL.
+     * verify_peer is off for local development. Turn it on in production.
      */
     public static function search(string $query, int $maxDuration, string $apiKey): ?string
     {

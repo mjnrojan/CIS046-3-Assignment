@@ -1,32 +1,26 @@
 <?php
 
 /**
- * Talks to the Banana puzzle API and keeps a session FIFO cache of puzzles.
+ * Gets puzzles from the Banana API and keeps a small cache in the session.
  *
- * Interoperability: our PHP server calls Marc Conrad's Banana API over HTTPS,
- * receives JSON, and keeps the solution on the server. The browser only ever
- * sees the question image URL.
- *
- * Serving from $_SESSION['puzzle_cache'] drops response time from ~1.5s
- * (network call) to under 5ms (memory). The cache refills in small batches
- * so a single request never blocks on many network calls.
+ * The server calls the API, keeps the solution and sends the browser only the
+ * image URL. Serving from the cache takes under 5 ms instead of about 1.5 s.
  */
 class PuzzleCacheService
 {
     public const MAX_CACHE_SIZE = 50;
     public const REFILL_BATCH_SIZE = 2;
 
-    /** warmup only fetches when fewer than this many puzzles are cached. */
+    /** Warmup fetches only when fewer than this many puzzles are cached. */
     public const REFILL_LOW_MARK = 3;
 
     private const API_URL = 'https://marcconrad.com/uob/banana/api.php?out=json&base64=no';
 
     /**
-     * Fetches one raw puzzle from the remote Banana API.
-     * Returns ['question' => url, 'solution' => int] or null on failure.
+     * Fetches one puzzle from the Banana API.
+     * Returns ['question' => url, 'solution' => int], or null on failure.
      *
-     * verify_peer is off so it works on local XAMPP installs without a CA bundle.
-     * In production this must be true, otherwise TLS certificates are not checked.
+     * verify_peer is off for local XAMPP. Turn it on in production.
      */
     public static function fetchRemote(): ?array
     {
@@ -58,9 +52,7 @@ class PuzzleCacheService
         ];
     }
 
-    /**
-     * Makes sure the cache array exists in the session.
-     */
+    /** Makes sure the cache array exists in the session. */
     private static function init(): void
     {
         if (!isset($_SESSION['puzzle_cache']) || !is_array($_SESSION['puzzle_cache'])) {
@@ -69,8 +61,7 @@ class PuzzleCacheService
     }
 
     /**
-     * Tops up the cache by up to $batchCount puzzles.
-     * Stops early when the cache is full or the remote API fails.
+     * Adds up to $batchCount puzzles. Stops when the cache is full or the API fails.
      */
     public static function replenish(int $batchCount = self::REFILL_BATCH_SIZE): void
     {
@@ -86,7 +77,7 @@ class PuzzleCacheService
         for ($i = 0; $i < $needed; $i++) {
             $puzzle = self::fetchRemote();
             if ($puzzle === null) {
-                // Stop on network failure to avoid slowing down the response.
+                // Stop on a network failure so the response is not slowed down.
                 break;
             }
             $_SESSION['puzzle_cache'][] = $puzzle;
@@ -94,9 +85,8 @@ class PuzzleCacheService
     }
 
     /**
-     * Removes and returns the oldest cached puzzle (FIFO).
-     * If the cache is empty, fetches one immediately so the player is never stuck.
-     * Returns null only when the remote API is unreachable.
+     * Removes and returns the oldest cached puzzle.
+     * An empty cache fetches one immediately. Returns null only if the API is down.
      */
     public static function popNext(bool $autoReplenish = false): ?array
     {
@@ -119,9 +109,7 @@ class PuzzleCacheService
         return $puzzle;
     }
 
-    /**
-     * Returns how many puzzles are cached and the maximum capacity.
-     */
+    /** Returns the number of cached puzzles and the capacity. */
     public static function stats(): array
     {
         self::init();

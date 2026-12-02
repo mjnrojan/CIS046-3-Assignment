@@ -2,11 +2,11 @@
 
 /**
  * Builds the rush, battle and ladder leaderboards.
- * Each mode orders by an indexed column (idx_users_rush / _battle / _ladder).
+ * Each mode sorts by an indexed column.
  */
 class LeaderboardService
 {
-    /** Mode => [score column, label shown in the table header]. */
+    /** Mode => [score column, table header label]. */
     public const MODES = [
         'rush'   => ['column' => 'rush_high_score', 'label' => 'Solves'],
         'battle' => ['column' => 'battle_rating',   'label' => 'Elo Rating'],
@@ -14,11 +14,9 @@ class LeaderboardService
     ];
 
     /**
-     * Returns the top 20 rows for a mode, each with id, username and score
-     * (plus node for the ladder).
+     * Returns the top 20 rows for a mode (id, username, score, plus node for ladder).
      *
-     * The column names come from the fixed MODES list above, never from user
-     * input, so building the ORDER BY this way cannot be used for SQL injection.
+     * Column names come from the fixed MODES list, never from user input.
      */
     public static function top(string $mode): array
     {
@@ -48,7 +46,7 @@ class LeaderboardService
     }
 
     /**
-     * Turns raw rows into ranked entries with escaped usernames.
+     * Turns rows into ranked entries with escaped usernames.
      * Returns [rankings, the current user's entry or null].
      */
     public static function rank(array $rows, string $mode, ?int $currentUserId): array
@@ -85,8 +83,7 @@ class LeaderboardService
     }
 
     /**
-     * Works out the exact rank of a user who is outside the top 20.
-     * Returns null if the user no longer exists.
+     * Returns the exact rank of a user outside the top 20, or null if the user is gone.
      */
     public static function standingOutsideTop(string $mode, int $userId): ?array
     {

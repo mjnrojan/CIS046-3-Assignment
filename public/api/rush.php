@@ -1,7 +1,6 @@
 <?php
 
-// Entry point for /api/rush.php. Saves a finished Puzzle Rush run.
-// Pipeline: middleware checks run first, then the controller handles the request.
+// /api/rush.php: Saves a finished Puzzle Rush run.
 require_once __DIR__ . '/../../app/bootstrap.php';
 
 SessionMiddleware::start();

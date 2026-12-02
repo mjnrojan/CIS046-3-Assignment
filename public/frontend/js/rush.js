@@ -1,10 +1,9 @@
 /**
- * Puzzle Rush client controller.
+ * Puzzle Rush controller.
  *
- * Implements high-speed countdown timer, strike tracking (3 strikes max,
- * or 1 strike in Survival mode), rapid sub-5ms puzzle preloading from cache,
- * and game-over score submission to /api/rush.php.
- * Sound feedback is added via sound.js (must be loaded before this file).
+ * Runs the countdown, tracks strikes (3, or 1 in Survival), loads puzzles from the
+ * cache and submits the score to /api/rush.php when the run ends.
+ * Load sound.js before this file.
  */
 
 var durationSeconds = 300; // Default 5 minutes
@@ -19,8 +18,8 @@ var isCheckingGuess = false;
 var currentModeKey = '5m';
 
 /**
- * Parses URL query parameters to configure the selected format.
- * Examples: rush.html?duration=60 or rush.html?mode=survival
+ * Reads the format from the address, for example rush.html?duration=60
+ * or rush.html?mode=survival.
  */
 function configureRushMode() {
     var params = new URLSearchParams(window.location.search);
@@ -39,7 +38,7 @@ function configureRushMode() {
         }
         if (timerEl) timerEl.textContent = 'SURVIVAL';
 
-        // In survival only 1 strike is allowed — hide extra indicators
+        // Survival allows 1 strike, so the extra indicators are hidden.
         var s2 = document.getElementById('strike-2');
         var s3 = document.getElementById('strike-3');
         if (s2) s2.style.display = 'none';
@@ -61,9 +60,7 @@ function configureRushMode() {
     }
 }
 
-/**
- * Formats and updates the countdown timer display.
- */
+/** Updates the countdown display. */
 function updateTimerDisplay() {
     if (isSurvivalMode) return;
 
@@ -82,8 +79,7 @@ function updateTimerDisplay() {
 }
 
 /**
- * Ticks the countdown timer every second.
- * Calls endRushGame when time runs out.
+ * Ticks the countdown every second. Calls endRushGame when time runs out.
  */
 function startRushTimer() {
     if (isSurvivalMode) return;
@@ -103,9 +99,7 @@ function startRushTimer() {
     }, 1000);
 }
 
-/**
- * Loads user profile to show all-time high score in header.
- */
+/** Loads the profile to show the all-time best in the header. */
 function loadUserHighScore() {
     fetch('/api/me.php', { credentials: 'same-origin' })
         .then(function (res) {
@@ -123,8 +117,8 @@ function loadUserHighScore() {
 }
 
 /**
- * Loads a fresh puzzle instantly from the low-latency session cache.
- * Shows a loading tip on first puzzle load so player has a fact while getting ready.
+ * Loads a puzzle from the session cache.
+ * The first load shows a tip, so the player has something to read.
  */
 function loadNextRushPuzzle() {
     if (isGameOver) return;
@@ -135,7 +129,7 @@ function loadNextRushPuzzle() {
         showLoadingTip('Rush Tip');
     }
 
-    // No answering until the new picture is on screen
+    // No answering until the new picture is on screen.
     setAnswerControls('rush-input', 'btn-rush-submit', false);
 
     loadPuzzleInto(img)
@@ -153,8 +147,8 @@ function loadNextRushPuzzle() {
 }
 
 /**
- * Ends the run, plays a game-over sound, submits final score to
- * /api/rush.php, and displays the summary modal.
+ * Ends the run, plays the game-over sound, submits the score
+ * to /api/rush.php and shows the summary.
  */
 function endRushGame(reason) {
     if (isGameOver) return;
@@ -166,10 +160,10 @@ function endRushGame(reason) {
 
     setAnswerControls('rush-input', 'btn-rush-submit', false);
 
-    // Audio: game-over sting when the run ends
+    // Game-over sound.
     if (typeof playSound === 'function') { playSound('gameover'); }
 
-    // Send completed run to backend
+    // Send the finished run to the server.
     fetch('/api/rush.php', {
         method: 'POST',
         credentials: 'same-origin',
@@ -189,12 +183,12 @@ function endRushGame(reason) {
             if (scoreVal) scoreVal.textContent = solvedCount;
             if (highBadge && result.is_new_high_score) {
                 highBadge.hidden = false;
-                // A new best earns the cheering pose
+                // A new best gets the cheering pose.
                 document.getElementById('summary-monkey').src = 'assets/art/monkey-win.svg';
             }
             if (modal) modal.hidden = false;
 
-            // Announced after the popup is visible, so the mascot has a position
+            // Announced after the popup is visible, so the mascot has a position.
             if (result.is_new_high_score) {
                 announce('game:celebrate', document.getElementById('summary-monkey'));
             }
@@ -205,9 +199,7 @@ function endRushGame(reason) {
 }
 
 /**
- * Attaches form submit and answer evaluation listeners.
- * Sound is played immediately on submit (click), then again on
- * correct (solve) or wrong (strike / gameover) outcome.
+ * Attaches the submit listeners. Submit plays a click, then a solve or strike sound.
  */
 function setupRushEvents() {
     var form = document.getElementById('rush-form');
@@ -228,7 +220,7 @@ function setupRushEvents() {
             return;
         }
 
-        // Audio: click sound the moment the player submits
+        // Click sound on submit.
         if (typeof playSound === 'function') { playSound('click'); }
 
         isCheckingGuess = true;
@@ -236,7 +228,7 @@ function setupRushEvents() {
         submitAnswer(Number(guessText))
             .then(function (correct) {
                 if (correct) {
-                    // Correct: increment solve counter and play solve sound
+                    // Correct: count the solve and play the solve sound.
                     solvedCount++;
                     document.getElementById('rush-solve-count').textContent = solvedCount;
 
@@ -245,18 +237,17 @@ function setupRushEvents() {
                         feedback.className = 'rush-feedback correct';
                     }
 
-                    // Audio: quick positive ding on a correct solve
                     if (typeof playSound === 'function') { playSound('solve'); }
                     announce('game:correct', input);
 
-                    // Toast: show affirmation + math fact for solved digit
+                    // Toast: affirmation and maths fact for the solved digit.
                     if (typeof fetchAndShowToast === 'function') {
                         fetchAndShowToast(Number(guessText), '✓ Correct!');
                     }
 
                     loadNextRushPuzzle();
                 } else {
-                    // Wrong: add a strike and play strike buzz
+                    // Wrong: add a strike and play the strike sound.
                     strikeCount++;
 
                     if (feedback) {
@@ -264,11 +255,10 @@ function setupRushEvents() {
                         feedback.className = 'rush-feedback wrong';
                     }
 
-                    // Audio: buzz on a wrong answer
                     if (typeof playSound === 'function') { playSound('strike'); }
                     announce('game:wrong', input);
 
-                    // Toast: show encouragement toast on strike
+                    // Toast: encouragement on a strike.
                     if (typeof fetchAndShowToast === 'function') {
                         fetchAndShowToast(Number(guessText), 'Strike ' + strikeCount + ' / 3');
                     }
@@ -279,7 +269,7 @@ function setupRushEvents() {
                         strikeBox.textContent = '✕';
                     }
 
-                    // gameover sound handled inside endRushGame
+                    // The game-over sound plays inside endRushGame.
                     if (isSurvivalMode || strikeCount >= 3) {
                         endRushGame('3 Strikes accumulated!');
                     } else {
@@ -298,7 +288,7 @@ function setupRushEvents() {
             });
     });
 
-    // Replay button in summary modal reloads the page to restart
+    // Play Again reloads the page.
     var replayBtn = document.getElementById('btn-play-again');
     if (replayBtn) {
         replayBtn.addEventListener('click', function () {
@@ -307,7 +297,7 @@ function setupRushEvents() {
     }
 }
 
-// Start game when page loads
+// Start the game when the page loads.
 window.addEventListener('load', function () {
     configureRushMode();
     loadUserHighScore();

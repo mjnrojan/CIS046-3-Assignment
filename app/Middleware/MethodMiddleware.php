@@ -1,17 +1,14 @@
 <?php
 
 /**
- * Rejects HTTP methods an endpoint does not support.
+ * Rejects HTTP methods an endpoint does not allow.
  *
- * Why: state-changing actions (login, answer, logout) must be POST so a link
- * or <img> tag cannot trigger them (CSRF risk). Reads (leaderboard) are GET.
- * Before the refactor each endpoint had its own copy of rejectUnlessPost().
+ * Actions that change data must be POST, so a link or image tag cannot trigger them.
  */
 class MethodMiddleware
 {
     /**
-     * Continues if the request method is one of $allowed,
-     * otherwise sends 405 with an Allow header and stops.
+     * Continues if the method is allowed, otherwise sends 405 and stops.
      */
     public static function allow(string ...$allowed): void
     {

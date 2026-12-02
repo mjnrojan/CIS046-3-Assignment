@@ -1,9 +1,8 @@
 /**
- * Classic Ladder client controller.
+ * Classic Ladder controller.
  *
- * Coordinates puzzle loading and guess submission with server-side
- * 50-point chip-away scoring. Relies on toast.js for encouragement
- * toasts and sound.js for audio feedback.
+ * Loads puzzles and sends guesses. The server does the scoring.
+ * Uses toast.js for messages and sound.js for audio.
  */
 
 var currentLadderNode = 1;
@@ -11,12 +10,12 @@ var totalLadderPoints = 0;
 var isSubmitting = false;
 
 /**
- * Renders the visual stepping stone trail.
- * Falls back gracefully if #stones-container does not exist in the DOM.
+ * Draws the stepping stone trail.
+ * Does nothing if #stones-container is missing.
  */
 function renderSteppingStones(activeNode) {
     var container = document.getElementById('stones-container');
-    if (!container) return;   // wide layout has no sidebar — safe no-op
+    if (!container) return;   // wide layout has no sidebar, so this does nothing
 
     container.innerHTML = '';
     var maxNodeToShow = Math.max(10, activeNode + 5);
@@ -39,9 +38,7 @@ function renderSteppingStones(activeNode) {
     }
 }
 
-/**
- * Loads the current ladder state from /api/ladder.php.
- */
+/** Loads the ladder state from /api/ladder.php. */
 function loadLadderState() {
     fetch('/api/ladder.php', { credentials: 'same-origin' })
         .then(function (response) {
@@ -66,15 +63,14 @@ function loadLadderState() {
             renderSteppingStones(currentLadderNode);
         })
         .catch(function () {
-            // Silent — header stats are non-critical
+            // Header stats are not critical.
             renderSteppingStones(1);
         });
 }
 
 /**
- * Loads a fresh puzzle image via /api/puzzle.php.
- * While the image is fetching, shows a fun number fact in the toast
- * so the player has something interesting to read during the load.
+ * Loads a new puzzle image from /api/puzzle.php.
+ * A number fact shows in the toast while the image loads.
  */
 function loadNextLadderPuzzle() {
     var img       = document.getElementById('ladder-puzzle-img');
@@ -88,10 +84,10 @@ function loadNextLadderPuzzle() {
         statusMsg.className   = 'status-line';
     }
 
-    // Show a fun number fact while the puzzle loads
+    // Show a number fact while the puzzle loads.
     if (typeof showLoadingTip === 'function') { showLoadingTip(); }
 
-    // No answering until the new picture is on screen
+    // No answering until the new picture is on screen.
     setAnswerControls('ladder-guess-input', 'btn-ladder-submit', false);
 
     loadPuzzleInto(img)
@@ -109,10 +105,7 @@ function loadNextLadderPuzzle() {
         });
 }
 
-/**
- * Attaches form submit logic with sound + encouragement toast on
- * both correct AND wrong answers so the player always gets feedback.
- */
+/** Attaches the submit logic. Right and wrong answers both give feedback. */
 function setupLadderEvents() {
     var form = document.getElementById('ladder-form');
     if (!form) return;
@@ -135,7 +128,7 @@ function setupLadderEvents() {
             return;
         }
 
-        // Click sound the moment the player submits
+        // Click sound on submit.
         if (typeof playSound === 'function') { playSound('click'); }
 
         isSubmitting = true;
@@ -150,7 +143,7 @@ function setupLadderEvents() {
             .then(function (res) { return res.json(); })
             .then(function (result) {
                 if (!result.correct) {
-                    // Wrong answer — buzz + encouraging toast to keep morale up
+                    // Wrong answer: buzz and an encouraging toast.
                     statusMsg.textContent = '✗ Wrong answer — try again!';
                     statusMsg.className   = 'status-line error';
                     input.select();
@@ -158,13 +151,12 @@ function setupLadderEvents() {
                     if (typeof playSound === 'function') { playSound('strike'); }
                     announce('game:wrong', input);
 
-                    // Toast: encouragement even on wrong so the player doesn't feel bad
                     if (typeof fetchAndShowToast === 'function') {
                         fetchAndShowToast(Number(guessText), 'Keep trying!');
                     }
 
                 } else {
-                    // Correct answer — celebrate with points + jingle + toast
+                    // Correct answer: points, jingle and toast.
                     statusMsg.textContent = '+' + result.points_earned + ' pts!';
                     statusMsg.className   = 'status-line correct';
 
@@ -183,15 +175,15 @@ function setupLadderEvents() {
                     announce('game:correct', input);
                     announce('game:levelup', nodeIndEl);
 
-                    // Toast: affirmation + number fact for the digit they just solved
+                    // Toast: affirmation and a number fact for the solved digit.
                     if (typeof fetchAndShowToast === 'function') {
                         fetchAndShowToast(Number(guessText), '✓ Correct!');
                     }
 
-                    // This puzzle is used up, so lock answering during the pause
+                    // This puzzle is used up, so lock answering during the pause.
                     setAnswerControls('ladder-guess-input', 'btn-ladder-submit', false);
 
-                    // Load next puzzle after a short celebration pause
+                    // Load the next puzzle after a short pause.
                     setTimeout(function () { loadNextLadderPuzzle(); }, 1200);
                 }
             })
@@ -201,13 +193,13 @@ function setupLadderEvents() {
             })
             .finally(function () {
                 isSubmitting = false;
-                // Stay locked if the answer box is locked for the next puzzle
+                // Stay locked if the answer box is locked for the next puzzle.
                 submitBtn.disabled = input.disabled;
             });
     });
 }
 
-// Boot ladder mode once the DOM is fully loaded
+// Start ladder mode when the page has loaded.
 window.addEventListener('load', function () {
     renderSteppingStones(1);
     loadLadderState();

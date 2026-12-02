@@ -2,15 +2,15 @@
 
 /**
  * Finds the newest modification time of the frontend files.
- * Used by the development live-reload poller (frontend/js/dev-reload.js).
+ * Used by the live reload in js/dev-reload.js.
  */
 class DevWatchService
 {
     private const WATCHED_EXTENSIONS = ['html', 'js', 'css'];
 
     /**
-     * Recursively scans $dir and returns the largest mtime of any .html/.js/.css file.
-     * Returns 0 when the folder is missing or unreadable.
+     * Scans $dir for the newest .html, .js or .css file time.
+     * Returns 0 when the folder is missing.
      */
     public static function latestMtime(string $dir): int
     {

@@ -1,14 +1,9 @@
 /**
- * game.css — Shared stylesheet for all three game modes.
+ * Shared styles for Classic, Rush and Battle.
  *
- * Classic, Rush, and Battle all use this file so the chrome
- * (header, puzzle frame, input row, status) looks identical.
- * Mode-specific panels are shown or hidden via .mode-classic,
- * .mode-rush, .mode-battle classes on <body>.
- *
- * Design goal: everything fits in one 100vh frame with NO scroll.
- * The puzzle image shrinks to fit whatever vertical space remains
- * after the header + HUD + input row are reserved.
+ * Mode panels are shown or hidden with .mode-classic, .mode-rush and .mode-battle
+ * on <body>. Everything fits one 100vh frame with no scroll, and the puzzle image
+ * shrinks to fit the space left.
  */
 
 /* ── Reset ─────────────────────────────────────────────── */
@@ -35,7 +30,7 @@ body {
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     height: 100vh;
-    overflow: hidden;           /* lock the frame — no page scroll */
+    overflow: hidden;           /* lock the frame, no page scroll */
     display: flex;
     flex-direction: column;
 }
@@ -70,7 +65,7 @@ body {
 }
 .btn-back:hover { color: var(--white); border-color: #7e82aa; }
 
-/* Mode label (Rush / Battle — hidden in Classic) */
+/* Mode label (Rush / Battle, hidden in Classic) */
 .mode-label {
     font-weight: 800;
     font-size: 0.9rem;
@@ -225,7 +220,7 @@ body {
 }
 .highscore-chip span { color: var(--gold); font-weight: 800; }
 
-/* ── Puzzle Stage — fills remaining height ───────────────── */
+/* ── Puzzle Stage: fills remaining height ───────────────── */
 .puzzle-stage {
     flex: 1;                    /* takes ALL remaining height */
     overflow: hidden;           /* no internal scroll */
@@ -243,7 +238,7 @@ body {
     padding: 0.5rem;
     width: 100%;
     max-width: 860px;
-    flex: 1;                    /* grows to fill space — image scales inside */
+    flex: 1;                    /* grows to fill space, image scales inside */
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -382,8 +377,8 @@ body {
 }
 
 /* ── Encouragement Strip ─────────────────────────────────── */
-/* The message has its own strip at the bottom of the page. It is part of the
-   layout, not floating on top, so it can never cover the puzzle or buttons. */
+/* The message has its own strip at the bottom. It is part of the layout,
+   so it never covers the puzzle or buttons. */
 .toast-banner {
     flex-shrink: 0;
     display: flex;
@@ -411,15 +406,15 @@ body {
 .toast-fact  { color: var(--gold); }
 
 /* ── Mode visibility rules ───────────────────────────────── */
-/* Classic — hide Rush/Battle-only panels */
+/* Classic: hide Rush/Battle-only panels */
 body.mode-classic .rush-only,
 body.mode-classic .battle-only  { display: none !important; }
 
-/* Rush — hide Classic/Battle-only panels */
+/* Rush: hide Classic/Battle-only panels */
 body.mode-rush .classic-only,
 body.mode-rush .battle-only     { display: none !important; }
 
-/* Battle — hide Classic/Rush-only panels */
+/* Battle: hide Classic/Rush-only panels */
 body.mode-battle .classic-only,
 body.mode-battle .rush-only     { display: none !important; }
 

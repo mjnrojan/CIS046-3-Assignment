@@ -1,10 +1,9 @@
 /**
- * map.js — draws the banana island map on the Arena page.
+ * map.js: draws the banana island map on the Arena page.
  *
- * The player's ladder levels are stops on a path that climbs from the beach to
- * a hill, with the mascot standing on the current level. Land and sea are drawn
- * as square blocks so they match the pixel art. It makes no server calls:
- * arena.js announces the level with a 'profile:loaded' event.
+ * Ladder levels are stops on a path from the beach to a hill, with the mascot on
+ * the current level. Land and sea are square blocks to match the pixel art.
+ * No server calls. arena.js announces the level with a "profile:loaded" event.
  */
 (function () {
     var canvas = document.getElementById('world-canvas');
@@ -14,18 +13,18 @@
 
     var STOPS_PER_MAP = 10;
 
-    // Positions are fractions of the canvas, so the map fits any screen size.
-    // Each pair is [across, down] for one stop, from first to last.
+    // Positions are fractions of the canvas, so the map fits any screen.
+    // Each pair is [across, down] for one stop, first to last.
     var WIDE_PATH = [[0.09, 0.84], [0.18, 0.72], [0.28, 0.83], [0.38, 0.69], [0.47, 0.80],
                      [0.56, 0.66], [0.65, 0.77], [0.72, 0.61], [0.80, 0.51], [0.88, 0.40]];
     var TALL_PATH = [[0.20, 0.91], [0.50, 0.87], [0.80, 0.82], [0.66, 0.73], [0.36, 0.69],
                      [0.18, 0.60], [0.44, 0.54], [0.74, 0.51], [0.52, 0.43], [0.74, 0.35]];
 
-    // The skyline of the island: [across, down] points joined by straight lines
+    // Island skyline: [across, down] points joined by straight lines.
     var WIDE_LAND = [[0, 0.78], [0.12, 0.63], [0.34, 0.58], [0.52, 0.60], [0.68, 0.50], [0.80, 0.36], [0.90, 0.28], [1, 0.40]];
     var TALL_LAND = [[0, 0.62], [0.25, 0.50], [0.50, 0.36], [0.75, 0.26], [1, 0.33]];
 
-    // Scenery: [picture, across, down (where its bottom sits), size]
+    // Scenery: [picture, across, down (bottom edge), size].
     var WIDE_SCENERY = [['cloud', 0.15, 0.20, 1.4], ['cloud', 0.45, 0.13, 1], ['cloud', 0.70, 0.22, 0.8],
         ['boat', 0.04, 0.58, 1], ['palm', 0.15, 0.70, 1], ['palm', 0.33, 0.66, 1.15], ['bush', 0.42, 0.90, 1],
         ['palm', 0.51, 0.65, 0.9], ['bush', 0.23, 0.97, 1.1], ['bush', 0.61, 0.62, 0.9], ['palm', 0.96, 0.66, 1.1],
@@ -38,8 +37,8 @@
     var sprites = {};
 
     /**
-     * Loads every picture. Each one redraws the map when it arrives, because a
-     * canvas cannot show a picture that is still downloading.
+     * Loads every picture. Each redraws the map when it arrives,
+     * because a canvas cannot show a picture that is still loading.
      */
     function loadSprites() {
         SPRITE_NAMES.forEach(function (name) {
@@ -50,9 +49,7 @@
         });
     }
 
-    /**
-     * Draws one picture centred on x with its bottom edge at y, width pixels wide.
-     */
+    /** Draws a picture centred on x, with its bottom edge at y. */
     function drawSprite(name, x, y, width) {
         var image = sprites[name];
         if (!image || !image.complete || !image.naturalWidth) return;
@@ -61,9 +58,7 @@
         ctx.drawImage(image, Math.round(x - width / 2), Math.round(y - height), Math.round(width), Math.round(height));
     }
 
-    /**
-     * Height of the island skyline at a point, found between the two nearest points.
-     */
+    /** Returns the skyline height at a point, between the two nearest points. */
     function heightAt(skyline, across) {
         for (var i = 1; i < skyline.length; i++) {
             var left = skyline[i - 1];
@@ -75,9 +70,7 @@
         return skyline[skyline.length - 1][1];
     }
 
-    /**
-     * Paints the sunset sky, sun and sea.
-     */
+    /** Paints the sky, sun and sea. */
     function drawSkyAndSea(w, h, block) {
         var bands = ['#3b3a62', '#4b4673', '#665580', '#8a6788', '#b57f8d', '#d79c95'];
         var horizon = Math.round(h * 0.46);
@@ -87,7 +80,7 @@
             ctx.fillRect(0, Math.floor(i * horizon / bands.length), w, Math.ceil(horizon / bands.length) + 1);
         });
 
-        // A low sun, built from rows of blocks so its edge stays pixel-shaped
+        // A low sun made of block rows, so its edge stays pixel-shaped.
         ctx.fillStyle = '#ffe08a';
         var radius = block * 7;
         for (var dy = -radius; dy < 0; dy += block) {
@@ -98,7 +91,7 @@
         ctx.fillStyle = '#5c75a3';
         ctx.fillRect(0, horizon, w, h - horizon);
 
-        // Short light dashes make the water read as waves
+        // Short light dashes look like waves.
         ctx.fillStyle = '#8aa6cf';
         for (var row = 0; horizon + block * 3 + row * block * 6 < h; row++) {
             for (var x = (row % 2) * block * 9; x < w; x += block * 18) {
@@ -108,8 +101,8 @@
     }
 
     /**
-     * Paints the island one column of blocks at a time: sand underneath, grass on
-     * top, with a beach left showing along the bottom and the left side.
+     * Paints the island column by column: sand below, grass on top,
+     * with a beach along the bottom and left.
      */
     function drawIsland(w, h, block, skyline) {
         for (var x = 0; x < w; x += block) {
@@ -119,7 +112,7 @@
             ctx.fillStyle = '#eac49c';
             ctx.fillRect(x, top, block, h - top);
 
-            // The beach gets wider towards the left, where the path starts
+            // The beach widens to the left, where the path starts.
             var beach = across < 0.14 ? h * 0.30 : h * 0.07;
             var grassBottom = Math.round((h - beach) / block) * block;
             if (grassBottom > top + block * 2) {
@@ -131,9 +124,7 @@
         }
     }
 
-    /**
-     * Draws the trail as square stepping dots. The part already walked is yellow.
-     */
+    /** Draws the trail as square dots. The walked part is yellow. */
     function drawTrail(stops, reached, block) {
         for (var i = 1; i < stops.length; i++) {
             var from = stops[i - 1];
@@ -150,9 +141,7 @@
         }
     }
 
-    /**
-     * Draws one level: its stone, a symbol for its state and a readable label.
-     */
+    /** Draws one level: its stone, a state symbol and a label. */
     function drawStop(stop, current, size) {
         var state = stop.level < current ? 'done' : (stop.level === current ? 'active' : 'locked');
         var icon = { done: 'icon-check', active: 'icon-star', locked: 'icon-lock' }[state];
@@ -162,7 +151,7 @@
             drawSprite(icon, stop.x, stop.y + size * 0.2, size * 0.55);
         }
 
-        // A dark plate behind the text keeps it readable on any background
+        // A dark plate keeps the text readable on any background.
         var text = 'LVL ' + stop.level;
         ctx.font = '700 ' + Math.max(10, Math.round(size * 0.22)) + 'px system-ui, sans-serif';
         var plateWidth = ctx.measureText(text).width + 10;
@@ -175,9 +164,7 @@
         ctx.fillText(text, stop.x, plateTop + 9);
     }
 
-    /**
-     * Draws the whole map once.
-     */
+    /** Draws the whole map once. */
     function draw() {
         var w = canvas.offsetWidth;
         var h = canvas.offsetHeight;
@@ -191,7 +178,7 @@
         var stopSize = Math.max(40, Math.min(68, Math.round(Math.min(w / (tall ? 7 : 17), h / 7))));
         var current = ladderLevel;
 
-        // Levels 1-10 share the first map, 11-20 the next one, and so on
+        // Levels 1-10 use the first map, 11-20 the next, and so on.
         var firstLevel = Math.floor((current - 1) / STOPS_PER_MAP) * STOPS_PER_MAP + 1;
         var stops = (tall ? TALL_PATH : WIDE_PATH).map(function (point, i) {
             return { level: firstLevel + i, x: point[0] * w, y: point[1] * h };
@@ -210,24 +197,24 @@
         drawTrail(stops, current, Math.max(3, Math.round(stopSize / 12)));
         stops.forEach(function (stop) { drawStop(stop, current, stopSize); });
 
-        // The mascot is drawn last, so it stands in front of everything
+        // The mascot is drawn last, in front of everything.
         var here = stops[current - firstLevel];
         drawSprite('monkey-idle', here.x, here.y + stopSize * 0.18, stopSize * 1.35);
 
         canvas.setAttribute('aria-label', 'Banana island map. You are on level ' + current + '.');
     }
 
-    // The map changes only on these events, so there is no nonstop drawing loop:
+    // The map redraws only on these events, so there is no drawing loop:
     // 1. The window changes size.
     window.addEventListener('resize', draw);
 
-    // 2. arena.js announces the player's current level.
+    // 2. arena.js announces the player's level.
     document.addEventListener('profile:loaded', function (event) {
         ladderLevel = parseInt(event.detail.ladderNode, 10) || 1;
         draw();
     });
 
-    // 3. The page layout is final, and each picture finishes loading.
+    // 3. The layout is final and each picture finishes loading.
     window.addEventListener('load', draw);
     canvas.setAttribute('role', 'img');
     loadSprites();

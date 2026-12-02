@@ -1,31 +1,20 @@
 /**
- * =====================================================================
- * BANANA PUZZLE ARENA – LEADERBOARD CONTROLLER
- * =====================================================================
+ * Leaderboard controller.
  *
- * Coordinates multi-mode leaderboard fetching, tab transitions,
- * personal standing presentation, and medal decorations.
- *
- * Modes supported:
- * - 'rush': Top solves in single sprint
- * - 'battle': Competitive Elo rating
- * - 'ladder': Cumulative adventure path points
+ * Loads the rankings, switches tabs and shows the personal standing.
+ * Modes: rush (best solves), battle (rating), ladder (points).
  */
 
 var currentMode = 'rush';
 
-/**
- * Formats rank number with podium medals for top 3 positions.
- */
+/** Formats a rank, with medals for the top 3. */
 function formatRank(rank) {
-    // rank is a number from our own server, so it is safe inside the HTML
+    // rank is a number from the server, so it is safe in the HTML.
     if (rank <= 3) return '<img class="px" src="assets/art/medal-' + rank + '.svg" alt="Rank ' + rank + '"> ' + rank;
     return '<span style="color: var(--muted);">#' + rank + '</span>';
 }
 
-/**
- * Fetches rankings from /api/leaderboard.php?mode=... and updates DOM.
- */
+/** Fetches rankings from /api/leaderboard.php and updates the page. */
 function fetchLeaderboard(mode) {
     var tbody = document.getElementById('leaderboard-body');
     var metricHeader = document.getElementById('metric-header');
@@ -43,12 +32,12 @@ function fetchLeaderboard(mode) {
         .then(function (data) {
             if (!data) return;
 
-            // Update column header label
+            // Update the column header.
             if (metricHeader) {
                 metricHeader.textContent = data.metric_label || 'Score';
             }
 
-            // Populate personal standing card
+            // Fill the personal standing card.
             if (standingCard) {
                 if (data.user_standing) {
                     standingCard.hidden = false;
@@ -66,7 +55,7 @@ function fetchLeaderboard(mode) {
                 }
             }
 
-            // Render table rows
+            // Draw the table rows.
             if (!tbody) return;
 
             if (!data.rankings || data.rankings.length === 0) {
@@ -98,9 +87,7 @@ function fetchLeaderboard(mode) {
         });
 }
 
-/**
- * Switches the active mode tab and refreshes rankings.
- */
+/** Switches the active tab and refreshes the rankings. */
 function switchMode(mode) {
     currentMode = mode;
 
@@ -118,9 +105,7 @@ function switchMode(mode) {
     fetchLeaderboard(mode);
 }
 
-/**
- * Attaches tab click listeners and loads initial mode.
- */
+/** Attaches the tab listeners and loads the first mode. */
 function setupLeaderboardEvents() {
     var tabs = document.querySelectorAll('.tab-btn');
     tabs.forEach(function (tab) {
@@ -132,7 +117,7 @@ function setupLeaderboardEvents() {
         });
     });
 
-    // Parse URL parameter if player came with ?mode=battle or ?mode=ladder
+    // Read ?mode=battle or ?mode=ladder from the address.
     var params = new URLSearchParams(window.location.search);
     var urlMode = params.get('mode');
     if (urlMode && ['rush', 'battle', 'ladder'].indexOf(urlMode) !== -1) {

@@ -1,14 +1,13 @@
 /**
- * toast.js — Shared encouragement toast engine.
+ * toast.js: the shared encouragement toast.
  *
- * Provides showEncouragementToast(), fetchAndShowToast(), and showLoadingTip()
- * for Classic, Rush, and Battle modes. Loaded before mode scripts so functions
- * are globally available.
+ * Provides showEncouragementToast(), fetchAndShowToast() and showLoadingTip()
+ * for Classic, Rush and Battle. Load it before the mode scripts.
  */
 
 /**
- * Renders the toast banner with an affirmation and optional number fact.
- * Positioned cleanly under the top bar with auto-dismiss after 4.5 seconds.
+ * Shows the toast with an affirmation and an optional number fact.
+ * It sits under the top bar and hides after 4.5 seconds.
  */
 function showEncouragementToast(message, fact, label) {
     var toast   = document.getElementById('encouragement-toast');
@@ -30,7 +29,7 @@ function showEncouragementToast(message, fact, label) {
 
     toast.hidden = false;
 
-    // Reset dismiss timer so rapid solves or strikes do not cut the toast short
+    // Reset the timer so quick solves or strikes do not cut the toast short.
     if (window._toastTimer) {
         clearTimeout(window._toastTimer);
     }
@@ -40,9 +39,8 @@ function showEncouragementToast(message, fact, label) {
 }
 
 /**
- * Fetches an affirmation and math fact from /api/encouragement.php.
- * If digit is provided (0-9), retrieves that digit's fact; otherwise
- * the backend chooses a random digit for loading screens.
+ * Fetches an affirmation and maths fact from /api/encouragement.php.
+ * With a digit (0-9) it gets that digit's fact. Otherwise the server picks one.
  */
 function fetchAndShowToast(digit, label) {
     var url = '/api/encouragement.php';
@@ -60,14 +58,11 @@ function fetchAndShowToast(digit, label) {
             showEncouragementToast(enc.affirmation, enc.fact, label);
         })
         .catch(function () {
-            // Graceful degradation: toast blips never disrupt game flow
+            // Toast errors never disturb the game.
         });
 }
 
-/**
- * Shows a loading tip with a random math fact while a puzzle
- * or battle match is being prepared.
- */
+/** Shows a loading tip with a maths fact while a puzzle or match is prepared. */
 function showLoadingTip(customLabel) {
     fetchAndShowToast(null, customLabel || 'Math Fact');
 }

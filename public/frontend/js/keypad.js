@@ -1,13 +1,11 @@
 /**
- * keypad.js — the 0-9 answer buttons shared by Classic, Rush and Battle.
+ * keypad.js: the 0-9 buttons shared by Classic, Rush and Battle.
  *
- * A digit button only SELECTS a number. Nothing is sent until the player
- * presses Submit (or Enter), so an accidental tap cannot cost a strike.
+ * A digit button only selects a number. Nothing is sent until Submit or Enter,
+ * so an accidental tap cannot cost a strike.
  */
 
-/**
- * Highlights the button that matches the chosen digit. Pass '' to clear.
- */
+/** Highlights the button for the chosen digit. Pass "" to clear. */
 function markSelectedDigit(value) {
     document.querySelectorAll('.btn-digit').forEach(function (btn) {
         btn.classList.toggle('selected', btn.getAttribute('data-val') === value);
@@ -15,8 +13,8 @@ function markSelectedDigit(value) {
 }
 
 /**
- * Turns the answer box, Submit button and digit buttons on or off together,
- * so the three can never disagree. Turning them on also clears the old answer.
+ * Turns the answer box, Submit button and digit buttons on or off together.
+ * Turning them on also clears the old answer.
  */
 function setAnswerControls(inputId, submitId, enabled) {
     var input = document.getElementById(inputId);
@@ -37,8 +35,8 @@ function setAnswerControls(inputId, submitId, enabled) {
 }
 
 /**
- * Connects the digit buttons to one answer box. Typing in the box updates the
- * highlight too. Focus returns to the box so that Enter submits.
+ * Connects the digit buttons to the answer box. Typing in the box updates the
+ * highlight. Focus returns to the box so Enter submits.
  */
 function setupKeypad(inputId) {
     var input = document.getElementById(inputId);

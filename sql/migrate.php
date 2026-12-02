@@ -1,12 +1,9 @@
 <?php
 
 /**
- * Database migration and reset runner.
+ * Resets the database: drops the tables, creates the schema and adds demo accounts.
  *
- * Drops existing tables, creates the fresh Banana Puzzle Arena schema,
- * and seeds ready-to-test demonstration accounts.
- *
- * Run from terminal: php sql/migrate.php
+ * Run: php sql/migrate.php
  */
 
 require_once __DIR__ . '/../app/bootstrap.php';
@@ -33,7 +30,7 @@ try {
     echo "  - progress (for milestones)\n";
     echo "  - indexes created for fast leaderboards\n";
 
-    // Seed two demonstration accounts for instant 2-browser multiplayer testing
+    // Two demo accounts for testing multiplayer in two browsers.
     $seedPassword = password_hash('password123', PASSWORD_BCRYPT);
 
     $seedStmt = $pdo->prepare(
@@ -41,9 +38,9 @@ try {
          VALUES (?, ?, ?, ?, ?, ?)'
     );
 
-    // Account 1: Primary Demo Player (500 Elo)
+    // Account 1: main demo player (rating 500).
     $seedStmt->execute(['pilot_player', $seedPassword, 150, 4, 18, 500]);
-    // Account 2: Rival Multiplayer Opponent (515 Elo - within 200 Elo match range)
+    // Account 2: rival (rating 515, inside the 200 point match range).
     $seedStmt->execute(['rival_player', $seedPassword, 120, 3, 16, 515]);
 
     echo "✔ Seeded 2 demo multiplayer accounts (password: password123):\n";

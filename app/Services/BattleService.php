@@ -3,9 +3,7 @@
 /**
  * 1v1 battle rating, bot matches and match results.
  *
- * Rating rule: win +25, loss -15, draw 0, never below 100.
- * This is a simplified fixed-step rating, not the full Elo formula
- * (which would scale the change by the rating difference).
+ * Win +25, loss -15, draw 0, never below 100. This is a fixed step, not full Elo.
  */
 class BattleService
 {
@@ -17,10 +15,9 @@ class BattleService
 
     /**
      * Counts a player's live matches: played, wins, losses, draws and win streaks.
-     * Why it reads finished rooms instead of battle_matches: the server closes a
-     * room exactly once and decides the winner itself. battle_matches also holds
-     * unrated bot games and older rows that browsers reported, sometimes twice.
-     * Trade-off: matches played before this server-side result are not counted.
+     *
+     * It reads finished rooms because the server closes each room once and picks
+     * the winner. battle_matches also holds unrated bot games and older rows.
      */
     public static function record(int $userId): array
     {
@@ -35,9 +32,9 @@ class BattleService
     }
 
     /**
-     * Turns a list of winner ids, oldest match first, into totals and streaks.
-     * A null winner is a draw. A loss or a draw ends the current win streak.
-     * It needs no database, so it is easy to test on its own.
+     * Turns winner ids (oldest first) into totals and streaks.
+     * A null winner is a draw. A loss or draw ends the streak.
+     * It needs no database, so it can be tested alone.
      */
     public static function countResults(array $winnerIds, int $userId): array
     {
@@ -61,7 +58,7 @@ class BattleService
     }
 
     /**
-     * Returns username, rating, live match record and last 5 matches,
+     * Returns username, rating, live match record and the last 5 matches,
      * or null if the user is missing.
      */
     public static function summary(int $userId): ?array
@@ -93,9 +90,7 @@ class BattleService
         ];
     }
 
-    /**
-     * Sets up a solo match against a named bot rated close to the player.
-     */
+    /** Sets up a solo match against a bot rated close to the player. */
     public static function startBotMatch(int $userId): array
     {
         $pdo = Database::getConnection();
@@ -121,11 +116,9 @@ class BattleService
     }
 
     /**
-     * Decides 'win', 'loss' or 'draw'.
-     * 1. More solves wins and fewer solves loses.
-     * 2. On equal solves, fewer strikes wins.
-     * Striking out does not lose by itself. It only stops that player answering,
-     * so their score stays as a target the other player has to beat.
+     * Returns 'win', 'loss' or 'draw'.
+     * More solves wins. On equal solves, fewer strikes wins.
+     * Three strikes only stops that player. Their score stays as a target.
      */
     public static function resolveOutcome(int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes): string
     {
@@ -144,9 +137,7 @@ class BattleService
         return 'draw';
     }
 
-    /**
-     * Rating change for an outcome.
-     */
+    /** Returns the rating change for an outcome. */
     public static function ratingDelta(string $outcome): int
     {
         if ($outcome === 'win') {
@@ -159,13 +150,13 @@ class BattleService
     }
 
     /**
-     * Ends a match. Live matches are decided from the room row; bot matches have
-     * no room. Returns the JSON payload, or null if a live match cannot end yet.
+     * Ends a match. Live matches are decided from the room row, bot matches have no room.
+     * Returns the result, or null if a live match cannot end yet.
      */
     public static function finish(int $userId, int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes, ?string $roomId): ?array
     {
         if (!empty($roomId)) {
-            // The browser's idea of the opponent's numbers is deliberately ignored.
+            // The browser's numbers for the opponent are ignored.
             $result = self::finishRoom($userId, $roomId, $playerScore, $playerStrikes);
         } else {
             $result = self::finishBotMatch($userId, $playerScore, $opponentScore, $playerStrikes, $opponentStrikes);
@@ -179,10 +170,10 @@ class BattleService
     }
 
     /**
-     * Decides a live match once, then gives both players that same result.
-     * Why a transaction with FOR UPDATE: the room row stays locked until commit,
-     * so two finish requests cannot both record the match or pay out rating.
-     * The first request records it; later requests only read what was recorded.
+     * Decides a live match once and gives both players the same result.
+     *
+     * The transaction locks the room row (FOR UPDATE), so two finish requests
+     * cannot both pay out rating. Later requests only read the saved result.
      */
     private static function finishRoom(int $userId, string $roomId, int $myScore, int $myStrikes): ?array
     {
@@ -196,14 +187,13 @@ class BattleService
             $them = $isPlayer1 ? 'player2' : 'player1';
 
             if ($room['status'] === 'active') {
-                // My last answer may not have been synced yet. Numbers only go up.
-                // $me is one of two fixed strings above, never user input.
+                // The last answer may not have synced yet, so scores only go up.
+                // $me is one of two fixed strings, never user input.
                 $room[$me . '_score'] = max((int) $room[$me . '_score'], $myScore);
                 $room[$me . '_strikes'] = max((int) $room[$me . '_strikes'], $myStrikes);
 
-                // A match ends on time, or early when BOTH players have 3 strikes
-                // because nobody can score any more. 2 seconds of slack covers
-                // the whole-second rounding of the database clock.
+                // A match ends on time, or early when both players have 3 strikes.
+                // 2 seconds of slack cover the database clock rounding.
                 $timeUp = MatchmakingService::secondsLeft($room) <= 2;
                 $bothOut = (int) $room['player1_strikes'] >= 3 && (int) $room['player2_strikes'] >= 3;
 
@@ -256,9 +246,9 @@ class BattleService
     }
 
     /**
-     * Saves the final result: closes the room, changes both ratings and stores
-     * one match row. Returns the winner's id, or null for a draw.
-     * Both ratings change here, so a player who closed the tab is still counted.
+     * Saves the result: closes the room, changes both ratings and stores one match row.
+     * Returns the winner's id, or null for a draw.
+     * Both ratings change here, so a closed tab still counts.
      */
     private static function recordRoomResult(array $room): ?int
     {
@@ -308,9 +298,7 @@ class BattleService
         return $winnerId;
     }
 
-    /**
-     * Adds a rating change in one SQL statement, never going below the floor.
-     */
+    /** Changes a rating in one SQL statement, never below the floor. */
     private static function changeRating(int $userId, int $delta): void
     {
         $stmt = Database::getConnection()->prepare(
@@ -320,9 +308,8 @@ class BattleService
     }
 
     /**
-     * Records a solo bot match as unrated practice: the rating never changes.
-     * Why: the bot runs in the browser, so the server cannot check these numbers.
-     * If they changed the rating, anyone could send fake wins again and again.
+     * Records a bot match as unrated practice.
+     * The bot runs in the browser, so the server cannot check its numbers.
      */
     private static function finishBotMatch(int $userId, int $playerScore, int $opponentScore, int $playerStrikes, int $opponentStrikes): array
     {
@@ -331,7 +318,7 @@ class BattleService
         $outcome = self::resolveOutcome($playerScore, $opponentScore, $playerStrikes, $opponentStrikes);
         $winnerId = ($outcome === 'win') ? $userId : null;
 
-        // Read the rating only so the result popup can show it.
+        // Read the rating only to show it in the result popup.
         $stmt = $pdo->prepare('SELECT battle_rating FROM users WHERE id = ?');
         $stmt->execute([$userId]);
         $currentRating = (int) $stmt->fetchColumn();

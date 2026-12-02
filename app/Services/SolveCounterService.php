@@ -3,26 +3,20 @@
 /**
  * Counts correct answers on the server, in the player's session.
  *
- * Why: Rush and Battle scores used to come only from the browser, so a player
- * could POST {"solved": 9999}. The server already checks every answer in
- * PuzzleController::answer, so it can count the correct ones itself.
- * A submitted score is then capped at what the server actually saw.
+ * Scores from the browser can be faked, so a submitted score is capped
+ * at the answers the server saw.
  */
 class SolveCounterService
 {
     private const KEY = 'solved_since_last_save';
 
-    /**
-     * Adds one correct answer to the session counter.
-     */
+    /** Adds one correct answer to the counter. */
     public static function recordCorrect(): void
     {
         $_SESSION[self::KEY] = self::current() + 1;
     }
 
-    /**
-     * Returns the number of correct answers since the last save.
-     */
+    /** Returns the correct answers since the last save. */
     public static function current(): int
     {
         return isset($_SESSION[self::KEY]) ? (int) $_SESSION[self::KEY] : 0;

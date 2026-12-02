@@ -2,13 +2,10 @@
 
 /**
  * HTTP handlers for 1v1 Puzzle Battle.
- * GET returns the player's rating and history; POST dispatches on "action".
  */
 class BattleController
 {
-    /**
-     * GET /api/battle.php
-     */
+    /** GET /api/battle.php. Returns the rating and history. */
     public static function show(int $userId): void
     {
         $summary = BattleService::summary($userId);
@@ -21,8 +18,8 @@ class BattleController
     }
 
     /**
-     * POST /api/battle.php  {"action": "queue_join|queue_poll|queue_leave|room_sync|start|finish", ...}
-     * One endpoint with an action field keeps the frontend to a single URL.
+     * POST /api/battle.php with an "action":
+     * queue_join, queue_poll, queue_leave, room_sync, start or finish.
      */
     public static function handle(int $userId): void
     {
@@ -75,9 +72,7 @@ class BattleController
         Response::error('Unknown battle action', 400);
     }
 
-    /**
-     * Shares this player's live score/strikes and returns the opponent's.
-     */
+    /** Saves this player's live score and strikes, returns the opponent's. */
     private static function roomSync(int $userId, array $data): void
     {
         $roomId = $data['room_id'] ?? '';
@@ -92,7 +87,7 @@ class BattleController
             Response::error('Room not found', 404);
         }
 
-        // Authorisation: being logged in is not enough, you must be in this room.
+        // Being logged in is not enough. The player must be in this room.
         if (!MatchmakingService::isPlayerInRoom($room, $userId)) {
             Response::error('You are not a player in this room', 403);
         }
@@ -106,9 +101,8 @@ class BattleController
     }
 
     /**
-     * For multiplayer finishes, stops with 403 unless the caller is in the room.
-     * Bot matches send no room_id, so they skip this check.
-     * Why: otherwise a user could record a result against someone else's room.
+     * Stops with 403 unless the caller is in the room.
+     * Bot matches have no room, so they skip the check.
      */
     private static function requireRoomMember(int $userId, $roomId): void
     {
@@ -127,9 +121,7 @@ class BattleController
         }
     }
 
-    /**
-     * Reads a non-negative integer field, defaulting to 0.
-     */
+    /** Reads a whole number field of 0 or more, default 0. */
     private static function intField(array $data, string $field): int
     {
         return isset($data[$field]) ? max(0, (int) $data[$field]) : 0;

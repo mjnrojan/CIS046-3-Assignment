@@ -1,27 +1,24 @@
 <?php
 
 /**
- * Live 1v1 matchmaking queue and battle room synchronisation.
+ * Live 1v1 matchmaking queue and battle room sync.
  *
- * Two browsers never talk to each other directly. Each one polls the server
- * every 1.5s; the database tables matchmaking_queue and battle_rooms are the
- * shared state. Polling was chosen over WebSockets because the PHP built-in
- * server and shared hosting cannot keep long-lived socket connections open.
+ * Browsers never talk to each other. Each polls the server every 1.5 seconds,
+ * and the matchmaking_queue and battle_rooms tables hold the shared state.
+ * Polling replaces WebSockets because the PHP built-in server cannot hold sockets open.
  */
 class MatchmakingService
 {
-    /** Players are only paired when their ratings are this close. */
+    /** Players are paired only when their ratings are this close. */
     public const MAX_RATING_GAP = 200;
 
-    /** Queue rows not refreshed within this many seconds are ignored (ghost players). */
+    /** Queue rows not refreshed within this many seconds are ignored. */
     public const HEARTBEAT_TTL = 10;
 
     /** Length of one live match in seconds. */
     public const MATCH_SECONDS = 180;
 
-    /**
-     * Puts the user in the queue (or resets their existing row) and returns their rating.
-     */
+    /** Puts the user in the queue (or resets their row) and returns their rating. */
     public static function join(int $userId): int
     {
         $pdo = Database::getConnection();
@@ -41,19 +38,18 @@ class MatchmakingService
     }
 
     /**
-     * Refreshes the heartbeat, then either reports an existing match,
-     * claims a new opponent, or reports that the search continues.
-     * Returns the JSON payload for the client.
+     * Refreshes the heartbeat, then reports an existing match, claims an opponent,
+     * or reports that the search continues.
      */
     public static function poll(int $userId): array
     {
         $pdo = Database::getConnection();
 
-        // Refresh our heartbeat timestamp.
+        // Refresh this player's heartbeat.
         $hbStmt = $pdo->prepare('UPDATE matchmaking_queue SET updated_at = NOW() WHERE user_id = ? AND status = "searching"');
         $hbStmt->execute([$userId]);
 
-        // First, check if someone else already matched with us.
+        // Check whether another player already matched with this one.
         $myQStmt = $pdo->prepare('SELECT status, room_id, rating FROM matchmaking_queue WHERE user_id = ?');
         $myQStmt->execute([$userId]);
         $myQueue = $myQStmt->fetch();
@@ -65,7 +61,7 @@ class MatchmakingService
             }
         }
 
-        // Otherwise search for a live opponent within the rating gap.
+        // Otherwise look for a live opponent within the rating gap.
         $myRating = (int) ($myQueue['rating'] ?? 500);
 
         $findStmt = $pdo->prepare(
@@ -93,7 +89,7 @@ class MatchmakingService
     }
 
     /**
-     * Builds the "matched" payload when another player already paired with us.
+     * Builds the "matched" result when another player already paired with this one.
      * Returns null if the room row is missing.
      */
     private static function describeExistingMatch(int $userId, array $myQueue): ?array
@@ -125,9 +121,9 @@ class MatchmakingService
     }
 
     /**
-     * Tries to claim the candidate. The UPDATE only succeeds while the candidate
-     * is still "searching", so two players cannot both claim the same opponent.
-     * On success creates the room and returns the "matched" payload, else null.
+     * Tries to claim the candidate. The UPDATE only works while the candidate is
+     * still "searching", so two players cannot claim the same opponent.
+     * On success it creates the room and returns "matched", else null.
      */
     private static function claimOpponent(int $userId, int $myRating, array $candidate): ?array
     {
@@ -165,9 +161,7 @@ class MatchmakingService
         ];
     }
 
-    /**
-     * Removes the user from the queue.
-     */
+    /** Removes the user from the queue. */
     public static function leave(int $userId): void
     {
         $del = Database::getConnection()->prepare('DELETE FROM matchmaking_queue WHERE user_id = ?');
@@ -176,8 +170,7 @@ class MatchmakingService
 
     /**
      * Returns the battle room row, or null if it does not exist.
-     * The row also carries elapsed_seconds. MySQL works it out, because it wrote
-     * started_at, so PHP and browser time zones cannot disturb the result.
+     * MySQL works out elapsed_seconds, so browser time zones cannot affect it.
      */
     public static function findRoom(string $roomId): ?array
     {
@@ -192,10 +185,8 @@ class MatchmakingService
     }
 
     /**
-     * True only if the user is player 1 or player 2 of this room.
-     * Why: a room id alone must not let any logged-in user write scores into
-     * someone else's match. Ids are cast to int so the check does not depend
-     * on how the database driver returns numbers.
+     * True only if the user is player 1 or player 2 of the room.
+     * A room id alone must not let any user write scores into another match.
      */
     public static function isPlayerInRoom(array $room, int $userId): bool
     {
@@ -204,9 +195,8 @@ class MatchmakingService
     }
 
     /**
-     * Time left in the match, never below 0.
-     * Why: one server clock gives both players the same countdown, instead of
-     * each browser counting on its own.
+     * Seconds left in the match, never below 0.
+     * One server clock gives both players the same countdown.
      */
     public static function secondsLeft(array $room): int
     {
@@ -214,15 +204,15 @@ class MatchmakingService
     }
 
     /**
-     * Writes this player's live score and strikes into the room and returns the
-     * opponent's latest score and strikes, the room status and the time left.
+     * Saves this player's score and strikes in the room.
+     * Returns the opponent's score and strikes, the room status and the time left.
      */
     public static function syncRoom(array $room, int $userId, int $score, int $strikes): array
     {
         $pdo = Database::getConnection();
         $isPlayer1 = ((int) $room['player1_id'] === $userId);
 
-        // "status = active" stops a late sync from changing a finished result.
+        // status = "active" stops a late sync from changing a finished result.
         if ($isPlayer1) {
             $up = $pdo->prepare('UPDATE battle_rooms SET player1_score = ?, player1_strikes = ?, updated_at = NOW() WHERE room_id = ? AND status = "active"');
             $opponentScore = (int) $room['player2_score'];

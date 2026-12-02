@@ -1,32 +1,24 @@
 <?php
 
 /**
- * Starts the PHP session with secure cookie flags.
+ * Starts the PHP session with safe cookie flags.
  *
- * Every endpoint that uses sessions runs this first instead of calling
- * session_start() directly. This keeps the security settings in one place.
- *
- * Why each flag matters:
- * - httponly: JavaScript cannot read the cookie, blocking XSS theft.
- * - samesite Lax: the cookie is not sent on cross-site POST requests,
- *   which stops most CSRF attacks while still allowing normal links.
- * - secure: only sent over HTTPS. Turned off for localhost development.
+ * httponly hides the cookie from JavaScript. samesite Lax keeps it off cross-site
+ * POSTs. secure (HTTPS only) is off on localhost.
  */
 class SessionMiddleware
 {
     /** Inactivity limit in seconds (30 minutes). */
     private const TIMEOUT_SECONDS = 1800;
 
-    /**
-     * Starts the session once per request and applies the inactivity timeout.
-     */
+    /** Starts the session once per request and applies the timeout. */
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
 
-        // Detect whether the request arrived over HTTPS.
+        // Check whether the request used HTTPS.
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 
         session_set_cookie_params([
@@ -40,7 +32,7 @@ class SessionMiddleware
 
         session_start();
 
-        // If the last activity was more than 30 minutes ago, destroy and restart.
+        // After 30 minutes of inactivity, destroy the session and start a new one.
         if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) > self::TIMEOUT_SECONDS) {
             session_unset();
             session_destroy();

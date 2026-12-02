@@ -1,17 +1,14 @@
 /**
- * menu.js — the Arena's game mode drawer and leaderboard button.
+ * menu.js: the Arena's game mode drawer.
  *
- * The three-banana button opens a drawer over the bottom bar. It can be closed
- * with its ✕ button, the Escape key or a click anywhere else, and keyboard
- * focus moves in and back out so it works without a mouse.
+ * The three-banana button opens a drawer. It closes with the X button, Escape
+ * or a click outside, and keyboard focus moves in and back out.
  */
 (function () {
     var openButton = document.getElementById('btn-open-modes');
     var drawer = document.getElementById('mode-drawer');
 
-    /**
-     * Shows or hides the drawer and tells screen readers which it is.
-     */
+    /** Shows or hides the drawer and tells screen readers which. */
     function setDrawer(open) {
         drawer.hidden = !open;
         openButton.setAttribute('aria-expanded', String(open));
@@ -19,13 +16,13 @@
 
     if (openButton && drawer) {
         openButton.addEventListener('click', function (event) {
-            // Stops this same click reaching the "click anywhere else" listener
+            // Stops this click from reaching the "click outside" listener.
             event.stopPropagation();
             playSound('click');
             setDrawer(true);
-            // Play Now is the chosen mode, so pressing Enter starts it
-            // preventScroll: the drawer is still sliding in from below the screen,
-            // and without it the browser scrolls the whole page to reach the button
+            // Play Now is the chosen mode, so Enter starts it.
+            // preventScroll: the drawer is still sliding in, and the browser would
+            // otherwise scroll the page to reach the button.
             document.getElementById('drawer-play').focus({ preventScroll: true });
         });
 
@@ -34,7 +31,7 @@
             openButton.focus();
         });
 
-        // Rush needs a duration first: close the drawer (arena.js opens the popup)
+        // Rush needs a duration first. Close the drawer (arena.js opens the popup).
         document.getElementById('btn-open-rush-modal').addEventListener('click', function () {
             playSound('click');
             setDrawer(false);

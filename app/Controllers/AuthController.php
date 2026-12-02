@@ -1,15 +1,13 @@
 <?php
 
 /**
- * HTTP handlers for register, login, logout and the current profile.
- * Controllers only read the request, validate it and send a response;
- * the real work happens in AuthService and ProfileService.
+ * HTTP handlers for register, login, logout and the profile.
  */
 class AuthController
 {
     /**
-     * POST /api/register.php  {"username": "...", "password": "..."}
-     * Username must be 3-50 characters, password at least 6.
+     * POST /api/register.php {"username", "password"}.
+     * Username is 3-50 characters, password at least 6.
      */
     public static function register(): void
     {
@@ -29,8 +27,8 @@ class AuthController
     }
 
     /**
-     * POST /api/login.php  {"username": "...", "password": "..."}
-     * Wrong username and wrong password give the same 401 message.
+     * POST /api/login.php {"username", "password"}.
+     * A wrong username and a wrong password give the same 401.
      */
     public static function login(): void
     {
@@ -53,9 +51,7 @@ class AuthController
         Response::json(['message' => 'Logged in', 'username' => $user['username']]);
     }
 
-    /**
-     * POST /api/logout.php
-     */
+    /** POST /api/logout.php */
     public static function logout(): void
     {
         AuthService::endUserSession();
@@ -64,8 +60,8 @@ class AuthController
     }
 
     /**
-     * GET /api/me.php — the logged-in player's profile and stats.
-     * Database errors are logged on the server only, never sent to the browser.
+     * GET /api/me.php. Returns the player's profile and stats.
+     * Database errors are logged, never sent to the browser.
      */
     public static function me(int $userId): void
     {

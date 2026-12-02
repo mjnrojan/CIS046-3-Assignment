@@ -3,14 +3,11 @@
 /**
  * HTTP handlers for fetching a puzzle, answering it and warming the cache.
  *
- * Anti-cheat: the solution is stored only in $_SESSION['solution'].
- * The browser receives the question image URL and never the answer.
+ * The solution stays in $_SESSION. The browser only gets the image URL.
  */
 class PuzzleController
 {
-    /**
-     * GET /api/puzzle.php — returns {"question": imageUrl}.
-     */
+    /** GET /api/puzzle.php. Returns {"question": imageUrl}. */
     public static function next(): void
     {
         $puzzle = PuzzleCacheService::popNext();
@@ -26,8 +23,8 @@ class PuzzleController
     }
 
     /**
-     * POST /api/answer.php  {"guess": 0-9}
-     * The stored solution is deleted after one guess, so it cannot be replayed.
+     * POST /api/answer.php {"guess": 0-9}.
+     * The solution is deleted after one guess, so it cannot be replayed.
      */
     public static function answer(): void
     {
@@ -46,7 +43,7 @@ class PuzzleController
 
         $correct = ($guess === $expected);
 
-        // The server keeps its own count, so saved scores do not rely on the browser.
+        // The server counts correct answers itself, so saved scores do not trust the browser.
         if ($correct) {
             SolveCounterService::recordCorrect();
         }
@@ -56,7 +53,7 @@ class PuzzleController
 
     /**
      * Accepts an integer 0-9 or a one-character digit string.
-     * Returns null when the value is missing or out of range.
+     * Returns null for anything else.
      */
     private static function readGuess(?array $data): ?int
     {
@@ -78,11 +75,10 @@ class PuzzleController
     }
 
     /**
-     * GET /api/warmup.php — called by the arena hub, and by the games after each
-     * puzzle. It fetches only when the cache is low, and only a small batch.
-     * Why: the local PHP server handles one request at a time, so every fetch
-     * here makes the other player wait. Trade-off: the cache stays small, so a
-     * long Banana API outage is covered for only a few puzzles.
+     * GET /api/warmup.php. Tops up the puzzle cache when it runs low.
+     *
+     * It fetches a small batch only. The local PHP server handles one request at a time,
+     * so a big fetch would make the other player wait.
      */
     public static function warmup(): void
     {
@@ -95,7 +91,7 @@ class PuzzleController
         Response::json([
             'puzzles_cached' => $stats['count'],
             'capacity'       => $stats['capacity'],
-            // Note: no code sets 'sound_cache', so this is always false (kept as-is).
+            // Nothing sets 'sound_cache', so this is always false.
             'sounds_ready'   => isset($_SESSION['sound_cache']),
         ]);
     }

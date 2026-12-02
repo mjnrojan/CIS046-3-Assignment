@@ -1,14 +1,11 @@
 <?php
 
-/**
- * Loads a player's profile and arena stats.
- */
+/** Loads a player's profile and arena stats. */
 class ProfileService
 {
     /**
      * Returns the profile row, or null when the user does not exist.
-     * If the stats columns have not been migrated yet, falls back to id + username
-     * and fills in default values so the app keeps working.
+     * Falls back to id and username with default stats on an older database.
      */
     public static function find(int $userId): ?array
     {
@@ -22,7 +19,7 @@ class ProfileService
             $stmt->execute([$userId]);
             $user = $stmt->fetch();
         } catch (PDOException $e) {
-            // Fallback for pre-migration databases.
+            // Fallback for databases that have not been migrated.
             $stmt = $pdo->prepare('SELECT id, username FROM users WHERE id = ?');
             $stmt->execute([$userId]);
             $user = $stmt->fetch();

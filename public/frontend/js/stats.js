@@ -1,10 +1,9 @@
 /**
- * stats.js — the "My stats" panel that opens from the player's name.
+ * stats.js: the "My stats" panel that opens from the player name.
  *
- * Virtual identity: the browser does not say whose stats it wants. The server
- * reads the user id from the session, so a player only ever gets their own.
- * Numbers are fetched each time the panel opens, so they are never stale, and
- * they are written with textContent, so nothing is treated as HTML.
+ * The browser never says whose stats it wants. The server reads the user id
+ * from the session. Numbers load each time the panel opens and are written
+ * with textContent, so nothing is treated as HTML.
  */
 (function () {
     var openButton = document.getElementById('btn-open-stats');
@@ -14,16 +13,12 @@
     var body = document.getElementById('stats-body');
     if (!openButton || !panel) return;
 
-    /**
-     * Puts one value into the panel.
-     */
+    /** Puts one value into the panel. */
     function show(id, value) {
         document.getElementById(id).textContent = value;
     }
 
-    /**
-     * Gets JSON from our API. A logged-out player is sent to the login page.
-     */
+    /** Gets JSON from the API. A logged-out player goes to the login page. */
     function getJson(url) {
         return fetch(url, { credentials: 'same-origin' }).then(function (response) {
             if (response.status === 401) {
@@ -37,8 +32,8 @@
     }
 
     /**
-     * Fills the panel. It needs two requests: the profile has the ratings, and
-     * the battle endpoint has the win record and streaks the server counted.
+     * Fills the panel. It needs two requests: the profile has the ratings,
+     * and the battle endpoint has the win record and streaks.
      */
     function loadStats() {
         body.hidden = true;
@@ -72,9 +67,7 @@
             });
     }
 
-    /**
-     * Opens the panel and moves keyboard focus into it.
-     */
+    /** Opens the panel and moves focus into it. */
     function openPanel() {
         if (typeof playSound === 'function') { playSound('click'); }
         panel.hidden = false;
@@ -82,9 +75,7 @@
         loadStats();
     }
 
-    /**
-     * Closes the panel and puts focus back on the button that opened it.
-     */
+    /** Closes the panel and returns focus to the button that opened it. */
     function closePanel() {
         panel.hidden = true;
         openButton.focus();
@@ -93,7 +84,7 @@
     openButton.addEventListener('click', openPanel);
     closeButton.addEventListener('click', closePanel);
 
-    // A click on the dark area around the panel closes it too
+    // A click outside the panel closes it too.
     panel.addEventListener('click', function (event) {
         if (event.target === panel) closePanel();
     });

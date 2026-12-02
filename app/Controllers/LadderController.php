@@ -1,14 +1,12 @@
 <?php
 
 /**
- * HTTP handlers for Classic Ladder mode.
- * Wrong guesses allow unlimited retries on the same puzzle but lower the reward.
+ * HTTP handlers for Classic Ladder.
+ * Wrong guesses can be retried, but the reward drops.
  */
 class LadderController
 {
-    /**
-     * GET /api/ladder.php — current node, points and the reward still available.
-     */
+    /** GET /api/ladder.php. Returns the node, points and reward left. */
     public static function show(int $userId): void
     {
         $user = LadderService::getUser($userId);
@@ -23,8 +21,8 @@ class LadderController
     }
 
     /**
-     * POST /api/ladder.php  {"guess": 0-9}
-     * Wrong: counts the attempt. Correct: awards points and advances the node.
+     * POST /api/ladder.php {"guess": 0-9}.
+     * Wrong counts an attempt. Correct adds points and moves on.
      */
     public static function guess(int $userId): void
     {
@@ -60,7 +58,7 @@ class LadderController
         $pointsEarned = LadderService::potentialPoints($_SESSION['ladder_attempts']);
         $updatedUser = LadderService::recordSolve($userId, $pointsEarned);
 
-        // Reset attempts and consume the puzzle.
+        // Reset attempts and use up the puzzle.
         unset($_SESSION['solution'], $_SESSION['issued_at']);
         $_SESSION['ladder_attempts'] = 0;
 

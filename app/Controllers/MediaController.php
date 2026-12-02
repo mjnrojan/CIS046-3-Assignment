@@ -1,13 +1,13 @@
 <?php
 
 /**
- * HTTP handlers for third-party media: Freesound sounds and encouragement toasts.
+ * HTTP handlers for sounds and encouragement toasts.
  */
 class MediaController
 {
     /**
      * GET /api/sounds.php?category=click|solve|strike|levelup|gameover|bgm
-     * Returns {"preview_url": "...", "cached": bool}.
+     * Returns {"preview_url", "cached"}.
      */
     public static function sound(): void
     {
@@ -36,9 +36,8 @@ class MediaController
     }
 
     /**
-     * GET /api/sounds_preload.php — every effect URL in one response,
-     * so the browser makes one request instead of five on page load.
-     * Categories that fail are simply left out.
+     * GET /api/sounds_preload.php. Returns every sound URL in one response.
+     * Categories that fail are left out.
      */
     public static function preloadSounds(): void
     {
@@ -56,7 +55,7 @@ class MediaController
 
     /**
      * GET /api/encouragement.php[?answer=0-9]
-     * Returns an affirmation plus a maths fact about the digit (random if not given).
+     * Returns an affirmation and a maths fact for the digit (random if missing).
      */
     public static function encouragement(): void
     {

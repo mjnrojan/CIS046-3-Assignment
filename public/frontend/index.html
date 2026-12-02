@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Banana Puzzle Arena – Feature Showcase & Coursework Demonstration</title>
+    <title>Banana Puzzle Arena</title>
     <link rel="stylesheet" href="style.css">
     <style>
         :root {
@@ -40,7 +40,7 @@
             gap: 1.75rem;
         }
 
-        /* Hero Header */
+        /* Hero */
         .hero-banner {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -108,7 +108,7 @@
             transform: translateY(-2px);
         }
 
-        /* Marker Quick Demo Credentials Card */
+        /* Demo accounts card */
         .demo-credentials-card {
             background: #33354d;
             border: 2px solid #a8d8a0;
@@ -158,7 +158,7 @@
             font-family: monospace;
         }
 
-        /* Game Modes Showcase Grid */
+        /* Game modes grid */
         .section-title {
             font-size: 1.4rem;
             font-weight: 800;
@@ -234,7 +234,7 @@
         .pill-battle { background: #39514e; color: #bde5b6; }
         .pill-board { background: #4a4166; color: #c9b3e6; }
 
-        /* Thematic Defense Matrix */
+        /* Themes */
         .themes-matrix {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -277,7 +277,7 @@
             color: #ffffff;
         }
 
-        /* Test Runner Quick Card */
+        /* Test card */
         .test-harness-box {
             background: #3a3d5c;
             border: 1px solid #53567a;
@@ -322,48 +322,48 @@
 </head>
 <body>
     <div class="showcase-container">
-        <!-- Hero Header -->
+        <!-- Hero -->
         <header class="hero-banner">
             <h1 class="hero-title"><img class="logo-art" src="assets/art/logo.svg" alt="Banana Puzzle Arena"></h1>
         <img class="mascot" src="assets/art/monkey-happy.svg" alt="">
             <p class="hero-subtitle">
-                CIS046-3 Software for Enterprise — Academic Coursework & Demonstration Hub.<br>
-                A Chess.com-style competitive arithmetic puzzle arena built with defensible plain PHP &amp; JavaScript.
+                CIS046-3 Software for Enterprise coursework.<br>
+                A banana puzzle game built with plain PHP, JavaScript and MySQL.
             </p>
             <div class="hero-actions">
-                <a href="arena.html" class="btn-hero primary">▶ Enter Arena Hub</a>
+                <a href="arena.html" class="btn-hero primary">▶ Enter Arena</a>
                 <a href="login.html" class="btn-hero secondary">Sign In / Register</a>
                 <a href="leaderboard.html" class="btn-hero secondary"><img class="px" src="assets/art/icon-trophy.svg" alt=""> Leaderboards</a>
             </div>
         </header>
 
-        <!-- Pre-Seeded Marker Demo Credentials -->
-        <section class="demo-credentials-card" aria-label="Pre-seeded Demonstration Credentials">
+        <!-- Demo accounts -->
+        <section class="demo-credentials-card" aria-label="Demo accounts">
             <div class="demo-cred-header">
                 <div class="demo-cred-title">
-                    <span><img class="px" src="assets/art/icon-rush.svg" alt=""> Instant Marker Demonstration Accounts</span>
+                    <span><img class="px" src="assets/art/icon-rush.svg" alt=""> Demo accounts</span>
                 </div>
-                <span style="font-size: 0.85rem; color: #c3c5de;">Multiplayer Elo Range: ±200 Points</span>
+                <span style="font-size: 0.85rem; color: #c3c5de;">Matchmaking: ratings within 200</span>
             </div>
             <p style="margin: 0; font-size: 0.9rem; color: #c3c5de; line-height: 1.45;">
-                Demonstrate real-time 1v1 matchmaking by opening two separate browser windows (or one incognito window) with the pre-seeded credentials below:
+                Two browser windows (one can be incognito) can log in with these accounts to try a live 1v1 battle:
             </p>
             <div class="demo-accounts-grid">
                 <div class="account-badge">
-                    <strong>Browser 1 (Player A):</strong><br>
+                    <strong>Window 1</strong><br>
                     Username: <code>pilot_player</code><br>
-                    Password: <code>password123</code> &nbsp;(Rating: 500 Elo)
+                    Password: <code>password123</code> &nbsp;(starts at 500)
                 </div>
                 <div class="account-badge">
-                    <strong>Browser 2 (Player B):</strong><br>
+                    <strong>Window 2</strong><br>
                     Username: <code>rival_player</code><br>
-                    Password: <code>password123</code> &nbsp;(Rating: 515 Elo)
+                    Password: <code>password123</code> &nbsp;(starts at 515)
                 </div>
             </div>
         </section>
 
-        <!-- Game Modes Grid -->
-        <h2 class="section-title"><img class="px" src="assets/art/icon-banana.svg" alt=""> Demonstratable Game Modes</h2>
+        <!-- Game modes -->
+        <h2 class="section-title"><img class="px" src="assets/art/icon-banana.svg" alt=""> Game Modes</h2>
         <section class="modes-grid">
             <a href="classic.html" class="mode-card">
                 <div>
@@ -372,10 +372,10 @@
                         <h3 class="mode-name">Classic Ladder</h3>
                     </div>
                     <p class="mode-desc">
-                        Adventure trail mode. Solve riddles at each step. 50pts on first attempt; wrong guesses chip away 15pts with retries down to a 10pt floor.
+                        Climb the island one puzzle at a time. 50 points on the first try; each wrong guess lowers the reward by 15, to a minimum of 10.
                     </p>
                 </div>
-                <span class="mode-pill pill-ladder">Theme 1 &amp; 3: Identity + Chip Events</span>
+                <span class="mode-pill pill-ladder">Identity + Events</span>
             </a>
 
             <a href="rush.html" class="mode-card">
@@ -385,10 +385,10 @@
                         <h3 class="mode-name">Puzzle Rush</h3>
                     </div>
                     <p class="mode-desc">
-                        Timed arithmetic speed sprints (1m, 5m, 10m) and Survival Mode. 3 strikes and you are out. Live score counter with instant puzzle cache delivery.
+                        Runs of 1, 5 or 10 minutes that end after 3 strikes, plus Survival mode that ends on the first strike.
                     </p>
                 </div>
-                <span class="mode-pill pill-rush">Theme 2 &amp; 3: Cache + Survival Events</span>
+                <span class="mode-pill pill-rush">Cache + Events</span>
             </a>
 
             <a href="battle.html" class="mode-card">
@@ -398,35 +398,35 @@
                         <h3 class="mode-name">1v1 Puzzle Battle</h3>
                     </div>
                     <p class="mode-desc">
-                        Real-time duel with Elo-based matchmaking. Dual-browser sync, live opponent HUD race bar, 3 strikes limit, and Challenger Bot sparring fallback.
+                        A live 3-minute match against a player with a similar rating. 3 strikes locks you out while your opponent plays on. Bot practice is unrated.
                     </p>
                 </div>
-                <span class="mode-pill pill-battle">Theme 1, 2 &amp; 3: Elo Queue + Duel Sync</span>
+                <span class="mode-pill pill-battle">Identity + Live Sync</span>
             </a>
 
             <a href="leaderboard.html" class="mode-card">
                 <div>
                     <div class="mode-header">
                         <span class="mode-icon"><img class="px" src="assets/art/icon-trophy.svg" alt=""></span>
-                        <h3 class="mode-name">Multi-Leaderboards</h3>
+                        <h3 class="mode-name">Leaderboards</h3>
                     </div>
                     <p class="mode-desc">
-                        Explore podium medal rankings across Rush High Scores, 1v1 Battle Elo ratings, and Classic Ladder points with personal authenticated standing.
+                        Top 20 rankings for Rush solves, battle rating and ladder points, with your own rank.
                     </p>
                 </div>
-                <span class="mode-pill pill-board">Theme 1 &amp; 2: Persistence + REST Index</span>
+                <span class="mode-pill pill-board">Identity + JSON API</span>
             </a>
         </section>
 
-        <!-- The Four Enterprise Themes Defense Matrix -->
-        <h2 class="section-title">Enterprise Architecture &amp; The Four Themes</h2>
+        <!-- Themes -->
+        <h2 class="section-title">The Four Themes</h2>
         <section class="themes-matrix">
             <div class="theme-item">
                 <div class="theme-header">
                     <span>1. Virtual Identity</span>
                 </div>
                 <p class="theme-body">
-                    <strong>Bcrypt Password Hashing &amp; Session Fixation Immunity:</strong> Implements <code>password_hash(PASSWORD_BCRYPT)</code> with salted 60-character hashes ($2y$ prefix, cost 12) resistant to rainbow table attacks. Authenticated logins invoke <code>session_regenerate_id(true)</code> to prevent session hijacking. User identity, battle Elo, and high scores persist in a relational MySQL database via PDO prepared statements.
+                    Passwords are stored as bcrypt hashes (<code>password_hash</code>). Login issues a new session ID (<code>session_regenerate_id</code>) to block session fixation, and the session cookie is <code>HttpOnly</code> and <code>SameSite=Lax</code>. A battle room accepts only its two players.
                 </p>
             </div>
 
@@ -435,16 +435,16 @@
                     <span>2. Interoperability</span>
                 </div>
                 <p class="theme-body">
-                    <strong>External REST Proxy, Anti-Cheat Tokens &amp; Sub-10ms Session Cache:</strong> Connects to the external Banana Riddle API through a secure server-side proxy (<code>api/puzzle.php</code>). Strips solution digits on the server to prevent client-side inspection cheats and stores a single-use token in session memory. Implements low-latency cache prefetching and an Elo matchmaking queue (pairs within $\pm$200 Elo tolerance with a 10s heartbeat TTL).
+                    The server calls the Banana API, keeps each answer in the PHP session and sends the browser only the picture address. A small session cache holds the next puzzles, and the pages talk to PHP through JSON endpoints. When a Freesound file is missing, the browser plays a short generated tone.
                 </p>
             </div>
 
             <div class="theme-item orange">
                 <div class="theme-header">
-                    <span>3. Event Handling</span>
+                    <span>3. Event-Driven Programming</span>
                 </div>
                 <p class="theme-body">
-                    <strong>State Machine Transitions &amp; Bidirectional Duel Synchronization:</strong> Classic Ladder manages a state machine for mistake events that chip potential points ($50 \to 35 \to 20 \to 10$). Puzzle Rush listens for strikeout events to trigger Game Over states. Puzzle Battle runs a 1.5s room synchronization loop updating opponent scores and strikes live on a dual race bar, with native DOM digit click dispatchers.
+                    Clicks, form submits, timers and server polling drive the games. The game files announce custom events such as <code>game:correct</code>, and a separate file plays the effect. In a live battle each browser asks the server for the room state every 1.5 seconds.
                 </p>
             </div>
 
@@ -453,16 +453,16 @@
                     <span>4. Version Control</span>
                 </div>
                 <p class="theme-body">
-                    <strong>Disciplined Git Feature Branching &amp; Defense Test Harness:</strong> Developed across clear, thematic git branches (<code>feature/banana-puzzle-arena</code>, <code>feature/classic-ladder</code>, <code>feature/puzzle-rush</code>, <code>feature/puzzle-battle</code>, <code>feature/leaderboards</code>). Includes an automated CLI test harness with 33 passing test assertions proving every contract.
+                    Work was done on <code>feature/</code>, <code>fix/</code> and <code>refactor/</code> branches and merged into <code>main</code>. Some branches were stacked on one another. Releases are tagged <code>v1.0.0</code> to <code>v8.0.0</code>.
                 </p>
             </div>
         </section>
 
-        <!-- Test Runner Quick Guidance -->
+        <!-- Tests -->
         <section class="test-harness-box">
             <div class="test-text">
-                <span class="test-title">Run Automated Verification Tests</span>
-                <span class="test-sub">Executes all 33 unit and thematic integration tests across all four themes:</span>
+                <span class="test-title">Run the tests</span>
+                <span class="test-sub">29 checks across three themes, run against the real services and database. Browser code is not covered:</span>
             </div>
             <code class="test-cmd">php tests/run_tests.php</code>
         </section>

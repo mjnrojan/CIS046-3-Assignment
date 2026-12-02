@@ -1,14 +1,12 @@
 <?php
 
 /**
- * HTTP handler for the multi-mode leaderboard.
- * Works for guests too; logged-in players also get their own standing.
+ * HTTP handler for the leaderboards.
+ * Guests can view it. Logged-in players also see their own rank.
  */
 class LeaderboardController
 {
-    /**
-     * GET /api/leaderboard.php?mode=rush|battle|ladder (default rush)
-     */
+    /** GET /api/leaderboard.php?mode=rush|battle|ladder (default rush) */
     public static function show(): void
     {
         $mode = isset($_GET['mode']) ? strtolower(trim($_GET['mode'])) : 'rush';
@@ -22,7 +20,7 @@ class LeaderboardController
         $rows = LeaderboardService::top($mode);
         [$rankings, $standing] = LeaderboardService::rank($rows, $mode, $currentUserId);
 
-        // Players outside the top 20 still see their exact rank.
+        // Players outside the top 20 still get their exact rank.
         if ($currentUserId !== null && $standing === null) {
             $standing = LeaderboardService::standingOutsideTop($mode, $currentUserId);
         }

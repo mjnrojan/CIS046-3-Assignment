@@ -1,7 +1,6 @@
 <?php
 
-// Entry point for /api/ladder.php. Classic Ladder state (GET) and guesses (POST).
-// Pipeline: middleware checks run first, then the controller handles the request.
+// /api/ladder.php: Classic Ladder state (GET) and guesses (POST).
 require_once __DIR__ . '/../../app/bootstrap.php';
 
 SessionMiddleware::start();

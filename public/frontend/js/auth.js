@@ -1,6 +1,6 @@
 /**
- * Sends a POST request with JSON credentials to the given API path.
- * Used by both login and register so the fetch logic is written once.
+ * Sends a POST with JSON credentials to an API path.
+ * Login and register both use it.
  */
 async function sendCredentials(url, username, password) {
     var response = await fetch(url, {
@@ -19,18 +19,13 @@ async function sendCredentials(url, username, password) {
     return data;
 }
 
-/**
- * Shows a text message in the status paragraph.
- * Used after every submit to tell the user what happened.
- */
+/** Shows a message in the status line. */
 function showMessage(text) {
     document.getElementById('message').textContent = text;
 }
 
 /**
- * Handles the login form submission.
- * On success, redirects to the puzzle page.
- * On failure, shows the server error message.
+ * Handles the login form. Success goes to the arena, failure shows the error.
  */
 function handleLogin(event) {
     event.preventDefault();
@@ -49,9 +44,8 @@ function handleLogin(event) {
 }
 
 /**
- * Handles the register form submission.
- * On success, shows a confirmation and switches to the login form.
- * On failure, shows the server error message.
+ * Handles the register form. Success shows a confirmation and returns to login.
+ * Failure shows the error.
  */
 function handleRegister(event) {
     event.preventDefault();
@@ -61,7 +55,7 @@ function handleRegister(event) {
 
     sendCredentials('/api/register.php', username, password)
         .then(function () {
-            // Switch forms first: toggleForms clears the message line
+            // Switch forms first. toggleForms clears the message line.
             toggleForms();
             showMessage('Account created. You can now log in.');
         })
@@ -71,9 +65,7 @@ function handleRegister(event) {
 }
 
 /**
- * Switches between the login and register forms.
- * Only one form is visible at a time. The link text also changes
- * so the user always knows which form they are looking at.
+ * Switches between the login and register forms and updates the link text.
  */
 function toggleForms() {
     var loginForm = document.getElementById('login-form');
@@ -93,10 +85,7 @@ function toggleForms() {
     showMessage('');
 }
 
-/**
- * Attaches all event listeners when the page loads.
- * Each form gets a submit handler. The toggle link switches forms.
- */
+/** Attaches the form and link listeners. */
 function listenForAuthEvents() {
     document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('register-form').addEventListener('submit', handleRegister);

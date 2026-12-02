@@ -1,24 +1,20 @@
 /**
- * Banana Puzzle Arena – Hub controller.
+ * Arena hub controller.
  *
- * Fetches authenticated user identity and stats from /api/me.php,
- * shows the player's name, announces their ladder level, and handles mode routing
- * for Classic Ladder, Puzzle Rush, and Puzzle Battle.
- *
- * Also silently warms up the puzzle and sound session caches via
- * /api/warmup.php so the first puzzle in every game mode loads
- * instantly from memory instead of blocking on the remote API.
+ * Loads the player from /api/me.php, announces the ladder level, and routes to
+ * Classic, Rush or Battle. A background warmup fills the puzzle cache so the
+ * first puzzle loads fast.
  */
 
 /**
- * Loads the current player's profile data from /api/me.php.
- * If the session is missing or expired, redirects to login.html.
+ * Loads the player's profile from /api/me.php.
+ * Redirects to login.html if the session is missing or expired.
  */
 function loadUserProfile() {
     fetch('/api/me.php', { credentials: 'same-origin' })
         .then(function (response) {
             if (response.status === 401) {
-                // Not logged in -> send to login screen
+                // Not logged in: go to the login page.
                 window.location.href = 'login.html';
                 return null;
             }
@@ -35,7 +31,7 @@ function loadUserProfile() {
             var usernameEl = document.getElementById('profile-username');
             if (usernameEl) usernameEl.textContent = data.username;
 
-            // Announce the ladder level; map.js listens and draws the map.
+            // Announce the ladder level. map.js draws the map.
             // The other stats are shown in the profile panel (stats.js).
             document.dispatchEvent(new CustomEvent('profile:loaded', {
                 detail: { ladderNode: data.ladder_node }
@@ -47,16 +43,8 @@ function loadUserProfile() {
 }
 
 /**
- * Silently warms up the puzzle and sound session caches.
- *
- * Fires one background request to /api/warmup.php while the player
- * is still browsing the arena hub. PHP fills up to 5 puzzles into
- * the session FIFO queue and marks the sound cache ready.
- * By the time the player clicks any game mode, the first puzzle
- * is already in memory — no waiting on the remote Banana API.
- *
- * Errors are swallowed because a warm-up failure is non-critical;
- * each game mode already has its own fallback fetch.
+ * Fills the puzzle cache in the background while the player browses the hub.
+ * A failure is ignored, because each game mode has its own fallback fetch.
  */
 function warmUpCaches() {
     fetch('/api/warmup.php', { credentials: 'same-origin' })
@@ -66,13 +54,11 @@ function warmUpCaches() {
                         '| sounds ready:', stats.sounds_ready);
         })
         .catch(function () {
-            // Non-critical — game modes handle a cold cache gracefully
+            // Not critical. Game modes handle a cold cache.
         });
 }
 
-/**
- * Handles logout by POSTing to /api/logout.php and redirecting.
- */
+/** Logs out through /api/logout.php and redirects. */
 function handleLogout() {
     fetch('/api/logout.php', {
         method: 'POST',
@@ -82,9 +68,7 @@ function handleLogout() {
     });
 }
 
-/**
- * Attaches modal and navigation listeners.
- */
+/** Attaches the modal and navigation listeners. */
 function setupArenaEvents() {
     // Logout button
     var logoutBtn = document.getElementById('btn-logout');
@@ -92,7 +76,7 @@ function setupArenaEvents() {
         logoutBtn.addEventListener('click', handleLogout);
     }
 
-    // Puzzle Rush duration modal toggle
+    // Rush duration popup
     var openRushBtn = document.getElementById('btn-open-rush-modal');
     var closeRushBtn = document.getElementById('btn-close-rush');
     var rushModal = document.getElementById('rush-modal');
@@ -109,7 +93,7 @@ function setupArenaEvents() {
         });
     }
 
-    // Puzzle Rush mode buttons (1m, 5m, 10m, survival)
+    // Rush mode buttons (1m, 5m, 10m, survival)
     var rushOptions = document.querySelectorAll('.btn-option');
     rushOptions.forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -122,7 +106,7 @@ function setupArenaEvents() {
         });
     });
 
-    // Leaderboard tab navigation
+    // Leaderboard tabs
     var tabLeaderboard = document.getElementById('tab-leaderboard');
     if (tabLeaderboard) {
         tabLeaderboard.addEventListener('click', function () {
@@ -131,7 +115,7 @@ function setupArenaEvents() {
     }
 }
 
-// Initialise when the DOM loads
+// Start when the page has loaded.
 window.addEventListener('load', function () {
     loadUserProfile();
     setupArenaEvents();

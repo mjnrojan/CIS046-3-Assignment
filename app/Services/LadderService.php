@@ -1,28 +1,25 @@
 <?php
 
 /**
- * Classic Ladder rules and progress storage.
+ * Classic Ladder rules and progress.
  *
- * Scoring is a small state machine driven by guess events:
- * a first-try solve is worth 50 points, each wrong guess chips 15 off,
- * and the reward never drops below 10.
+ * A first-try solve is worth 50 points. Each wrong guess takes off 15,
+ * down to a minimum of 10.
  */
 class LadderService
 {
     private const ADD_COLUMNS_SQL =
         'ALTER TABLE users ADD COLUMN ladder_points INT NOT NULL DEFAULT 0, ADD COLUMN ladder_node INT NOT NULL DEFAULT 1';
 
-    /**
-     * Points available after $attempts wrong guesses: 50, 35, 20, then 10 forever.
-     */
+    /** Points left after $attempts wrong guesses: 50, 35, 20, then 10. */
     public static function potentialPoints(int $attempts): int
     {
         return max(10, 50 - ($attempts * 15));
     }
 
     /**
-     * Returns ['ladder_node' => int, 'ladder_points' => int] for the user.
-     * If the columns are missing on an older database, adds them and retries.
+     * Returns the user's ladder_node and ladder_points.
+     * Adds the columns and retries if an older database lacks them.
      */
     public static function getUser(int $userId): array
     {
@@ -59,8 +56,7 @@ class LadderService
     }
 
     /**
-     * Adds the earned points, moves the user to the next node,
-     * and returns the updated ladder state.
+     * Adds the points, moves to the next node and returns the new state.
      */
     public static function recordSolve(int $userId, int $pointsEarned): array
     {

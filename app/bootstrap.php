@@ -1,17 +1,11 @@
 <?php
 
 /**
- * Loads every backend class in dependency order.
+ * Loads every backend class in order.
  *
- * Why a plain require list instead of Composer autoloading: the project has
- * no third-party packages, and an explicit list is easy to read and explain.
- * The trade-off is that a new class must be added here by hand.
- *
- * Layers:
- *   Core        – shared plumbing (env, database, request, response)
- *   Middleware  – checks that run before a controller (session, login, HTTP method)
- *   Services    – business rules, database queries and third-party API calls
- *   Controllers – read the request, call services, send the JSON response
+ * Layers: Core (env, database, request, response), Middleware (session, login,
+ * method checks), Services (rules, queries, API calls), Controllers (request in,
+ * JSON out). New classes are added to the list by hand.
  */
 
 $appDir = __DIR__;

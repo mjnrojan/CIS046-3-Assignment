@@ -1,14 +1,11 @@
 <?php
 
-/**
- * HTTP handler for saving a Puzzle Rush run.
- */
+/** HTTP handler for saving a Puzzle Rush run. */
 class RushController
 {
     /**
-     * POST /api/rush.php  {"solved": n, "mode": "1m|5m|10m|survival", "strikes": 0-3}
-     * "solved" from the browser is capped by the server's own count of correct
-     * answers (SolveCounterService), so a faked number cannot top the leaderboard.
+     * POST /api/rush.php {"solved", "mode", "strikes"}.
+     * "solved" is capped at the answers the server counted, so a faked score fails.
      */
     public static function save(int $userId): void
     {
@@ -25,7 +22,7 @@ class RushController
         try {
             $result = RushService::saveRun($userId, $mode, $solved, $strikes);
         } catch (Exception $e) {
-            // Log the real error on the server only; never expose internals to the client.
+            // Log the real error on the server only.
             error_log('[rush.php] ' . $e->getMessage());
             Response::error('Database error saving rush score', 500);
         }

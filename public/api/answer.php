@@ -1,7 +1,6 @@
 <?php
 
-// Entry point for /api/answer.php. Checks a single guess against the stored solution.
-// Pipeline: middleware checks run first, then the controller handles the request.
+// /api/answer.php: Checks a single guess against the stored solution.
 require_once __DIR__ . '/../../app/bootstrap.php';
 
 SessionMiddleware::start();

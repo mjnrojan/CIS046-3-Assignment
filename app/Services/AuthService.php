@@ -3,18 +3,15 @@
 /**
  * Creates accounts, checks passwords and manages the login session.
  *
- * Virtual identity: a user's identity is a row in `users` with a bcrypt hash.
- * After login the session holds the user id; logout destroys it.
+ * A user is a row in `users` with a bcrypt hash. After login the session holds
+ * the user id. Logout destroys it.
  */
 class AuthService
 {
     /**
-     * Inserts a new user with a bcrypt-hashed password.
-     * Returns false if the username is already taken.
+     * Inserts a user with a bcrypt-hashed password. Returns false if the name is taken.
      *
-     * Why bcrypt (PASSWORD_DEFAULT): it is slow on purpose, which makes
-     * brute-force attacks expensive. PHP upgrades the algorithm automatically
-     * when a stronger one becomes the default.
+     * bcrypt is slow on purpose, which makes brute-force guessing expensive.
      */
     public static function createUser(string $username, string $password): bool
     {
@@ -36,10 +33,9 @@ class AuthService
     }
 
     /**
-     * Returns the user row when username and password match, otherwise null.
+     * Returns the user row when the username and password match, otherwise null.
      *
-     * A wrong username and a wrong password both return null, so the caller
-     * shows the same message and attackers cannot discover which usernames exist.
+     * Both failures return null, so the message cannot reveal which names exist.
      */
     public static function verifyUser(string $username, string $password): ?array
     {
@@ -53,7 +49,7 @@ class AuthService
             return null;
         }
 
-        // password_verify compares the plain input against the bcrypt hash.
+        // Compare the plain password with the stored bcrypt hash.
         if (!password_verify($password, $user['password_hash'])) {
             return null;
         }
@@ -62,9 +58,8 @@ class AuthService
     }
 
     /**
-     * Binds the user to the session after a successful login.
-     * session_regenerate_id(true) issues a fresh id and deletes the old one,
-     * which blocks session fixation attacks.
+     * Stores the user in the session after login.
+     * A new session id blocks session fixation.
      */
     public static function startUserSession(array $user): void
     {
@@ -75,8 +70,8 @@ class AuthService
     }
 
     /**
-     * Clears session data, deletes the session cookie and destroys the
-     * server-side session file, so the old session id cannot be reused.
+     * Clears the session data and cookie and destroys the session,
+     * so the old id cannot be reused.
      */
     public static function endUserSession(): void
     {

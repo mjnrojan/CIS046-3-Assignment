@@ -2,15 +2,10 @@
 
 /**
  * Guards endpoints that need a logged-in user.
- *
- * This is authorization: the user proved their identity at login,
- * now each request checks the session still holds that proof.
  */
 class AuthMiddleware
 {
-    /**
-     * Returns the logged-in user's id, or sends 401 and stops the request.
-     */
+    /** Returns the user's id, or sends 401 and stops. */
     public static function requireLogin(): int
     {
         if (isset($_SESSION['user_id'])) {
